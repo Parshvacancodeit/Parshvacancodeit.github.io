@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parshva Patel, applied AI engineer</title>
-<meta name="description" content="CS (AI) master's student at USC. LLM invoice extraction in production, real-time neural denoising in Unreal Engine, and LLM robustness research.">
+<meta name="description" content="Computer science master's student at USC. LLM invoice extraction in production, real-time neural denoising in Unreal Engine, and LLM robustness research.">
 <link rel="canonical" href="https://parshvacancodeit.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Parshva Patel, applied AI engineer">
-<meta property="og:description" content="CS (AI) master's student at USC. LLM invoice extraction in production, real-time neural denoising in Unreal Engine, and LLM robustness research.">
+<meta property="og:description" content="Computer science master's student at USC. LLM invoice extraction in production, real-time neural denoising in Unreal Engine, and LLM robustness research.">
 <meta property="og:url" content="https://parshvacancodeit.github.io/">
 <meta property="og:image" content="https://parshvacancodeit.github.io/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,8 +22,13 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top wrap">
   <a class="me" href="./">Parshva Patel</a>
+  <nav class="proj" aria-label="Projects">
+    <a href="work/ray-repair.html">Ray Repair</a>
+    <a href="work/invoice-extraction.html">Invoices</a>
+    <a href="work/drift.html">DRIFT</a>
+    <a href="work/ripple.html">Ripple</a>
+  </nav>
   <nav aria-label="Main">
-    <a href="./#work">Work</a>
     <a class="opt" href="./#experience">Experience</a>
     <a href="parshva-patel-resume.pdf">Résumé</a>
     <a href="#contact">Contact</a>
@@ -33,7 +38,7 @@
 <div class="wrap hero">
   <h1>I put models into production and measure where they break.</h1>
   <div>
-    <p>I'm a CS (AI) master's student at USC. I built the LLM pipeline that reads invoices for 20 customers at under one cent a page, and I trained the denoiser below, which runs live in Unreal Engine.</p>
+    <p>I'm a computer science master's student at USC. I built the LLM pipeline that reads invoices for 20 customers at under one cent a page, and I trained the denoiser below, which runs live in Unreal Engine.</p>
     <div class="acts"><a class="btn fill" href="parshva-patel-resume.pdf">Résumé (PDF)</a><a class="btn" href="mailto:parshvad@usc.edu">Email me</a></div>
   </div>
 </div>
@@ -128,11 +133,18 @@
 </section>
 
 <section class="sec">
-  <div class="roles" style="margin-top:0">
-    <div class="role"><h3>Ripple</h3><div>
-      <p>Photograph a campus problem; Claude classifies it, writes the report and merges duplicates; plain rules pick the office. I led a 3-person team that built and deployed it in 24 hours at the AI@USC Hackathon (90 teams). Every AI step has a manual fallback.</p>
+  <div class="lead">
+    <h2>Ripple: from a photo to the right office</h2>
+    <div>
+      <p>Photograph a campus problem; Claude classifies it, writes the report and flags duplicates; plain rules pick the office. I led a 3-person team that built and deployed it in 24 hours at the AI@USC Hackathon (90 teams). Every AI step has a manual fallback.</p>
       <p><a class="more" href="work/ripple.html">Read the Ripple case study and try the router</a></p>
-      <p class="stack">Next.js, TypeScript, Supabase, Claude API, MediaPipe</p></div></div>
+      <p class="stack">Next.js, TypeScript, Supabase, Claude API, MediaPipe</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="roles" style="margin-top:0">
     <div class="role"><h3>Sales tracking system</h3><div>
       <p>Lead tracking that a 15 to 20 person insurance office uses every day in place of spreadsheets. JWT auth, role-based dashboards for admins, telecallers and executives, and lead assignment and follow-up workflows on PostgreSQL.</p>
       <p><a class="more" href="https://github.com/Parshvacancodeit/Sales-Tracking">See the frontend code on GitHub</a></p>
@@ -150,7 +162,7 @@
     <div class="role"><p class="mute">Dec 2024 to Feb 2025</p><div><h3>Computer Vision Intern, Edocsmart (Pingaaksh Systems)</h3>
       <ul><li>Built the company's first automated invoice extraction system with OpenCV and Tesseract. It handled 45 of 59 pharmaceutical supplier formats in the first client rollout.</li>
       <li>Split it into swappable stages, which is why the LLM version could later replace only the parser.</li></ul></div></div>
-    <div class="role"><p class="mute">Aug 2026 to May 2028</p><div><h3>M.S. Computer Science (AI), University of Southern California</h3></div></div>
+    <div class="role"><p class="mute">Aug 2026 to May 2028</p><div><h3>M.S. Computer Science, University of Southern California</h3></div></div>
     <div class="role"><p class="mute">Aug 2022 to May 2026</p><div><h3>B.Tech Computer Science, Indus University</h3><p>GPA 9.38 / 10</p></div></div>
     <div class="role"><p class="mute">2025</p><div><h3>Preprint</h3><p><a href="https://arxiv.org/abs/2507.07029">Design and Implementation of an OCR-Powered Pipeline for Table Extraction from Invoices</a>, sole author. arXiv:2507.07029 [cs.CV]</p></div></div>
   </div>

@@ -47,6 +47,9 @@ code { font: 500 .9em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .top .me { font-weight: 680; font-stretch: 108%; white-space: nowrap; }
 .top nav { display: flex; gap: 1.6rem; font-size: .97rem; }
 
+.top .proj { margin-right: auto; margin-left: clamp(0rem, 2vw, 2rem); font-weight: 600; }
+.top [aria-current] { color: var(--accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .35em; }
+
 /* type */
 h1 { font-weight: 660; font-stretch: 112%; font-size: clamp(2.1rem, 4.7vw, 4.1rem); line-height: 1.03; letter-spacing: -.025em; }
 h2 { font-weight: 660; font-stretch: 110%; font-size: clamp(1.65rem, 3vw, 2.6rem); line-height: 1.1; letter-spacing: -.018em; }
@@ -186,6 +189,9 @@ tr.on td { background: #f7e3e5; }
 .route output { display: block; margin-top: 1.4rem; min-height: 5.2rem; }
 .route output strong { display: block; font-size: 1.4rem; font-weight: 660; line-height: 1.25; }
 
+@media (max-width: 52rem) {
+  .top .proj { order: 3; width: 100%; margin: 0;  padding-top: .8rem; border-top: 1px solid var(--rule); }
+}
 @media (max-width: 60rem) {
   .hero, .lead, .drift, .inv, .case { grid-template-columns: minmax(0, 1fr); }
   .facts { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0 1.5rem; }
@@ -194,6 +200,7 @@ tr.on td { background: #f7e3e5; }
   body { font-size: 1rem; }
   .top nav { gap: 1.05rem; font-size: .94rem; }
   .top .opt { display: none; }
+  .top .proj { justify-content: space-between; }
   .cmp.big { height: 54vh; min-height: 19rem; }
   .cmp .tag { font-size: .8rem; top: .7rem; } .cmp .l { left: .7rem; } .cmp .r { right: .7rem; }
   .role { grid-template-columns: minmax(0, 1fr); }
