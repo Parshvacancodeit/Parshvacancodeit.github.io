@@ -78,9 +78,9 @@
   <div class="lead">
     <h2>Invoice extraction with an LLM, in production</h2>
     <div>
-      <p>At Edocsmart I replaced my own rule-based OCR system with PyTesseract plus Qwen 2.5-32B. One general prompt now covers 200+ invoice formats for 20 customers. The last stretch was closing 38 field errors that customers reported. Pick an error class to see it.</p>
+      <p>At Edocsmart I built a rule-based OCR system, then replaced it with Qwen: first on Tesseract text, later reading the page image directly. It covers 200+ invoice formats for 20 customers at about a tenth of a cent per page. The last stretch was closing 38 field errors that customers reported. Pick an error class to see it.</p>
       <p><a class="more" href="work/invoice-extraction.html">Read the invoice extraction case study</a></p>
-      <p class="stack">Qwen 2.5-32B, PyTesseract, OpenCV, pdfplumber, Python</p>
+      <p class="stack">Qwen3-VL-Flash, Qwen 2.5-32B, Tesseract, OpenCV, pdfplumber, Python</p>
     </div>
   </div>
   <div id="invoice" class="demo">
@@ -156,12 +156,22 @@
   <h2>Experience and education</h2>
   <div class="roles">
     <div class="role"><p class="mute">Dec 2025 to Apr 2026</p><div><h3>Applied AI Engineer Intern, Edocsmart (Pingaaksh Systems)</h3>
-      <ul><li>Shipped the LLM invoice pipeline after benchmarking Donut against Qwen 2.5-32B on accuracy, latency and token use.</li>
-      <li>Built a three-tier test set across 73 supplier formats and ran a 24-invoice audit on it, field by field.</li>
-      <li>Built a bank-statement extractor for 8 Indian bank layouts that outputs one 7-column ledger for Tally import.</li></ul></div></div>
+      <p>Replaced my own rule-based system with an LLM pipeline covering 200+ invoice formats for 20 customers.</p>
+      <ul><li><strong>Model choice:</strong> benchmarked Donut against Qwen 2.5-32B on accuracy, latency and tokens. Shipped Qwen on OCR text, then moved to Qwen3-VL-Flash, which reads the page image directly.</li>
+      <li><strong>Prompts:</strong> one general prompt, refined over seven versions, with separate rules only for the hardest suppliers.</li>
+      <li><strong>Field mapping:</strong> 366 label spellings mapped to 26 standard fields. The PO number alone had 45.</li>
+      <li><strong>Cost:</strong> about 1,400 input and 2,400 output tokens per page, roughly a tenth of a cent.</li>
+      <li><strong>Evaluation:</strong> 73 formats in three tiers. In a 24-invoice audit every expected field was captured, and 16 invoices needed no correction.</li>
+      <li><strong>Fixes:</strong> closed 38 field errors reported by customers, each checked in the live app.</li>
+      <li><strong>Bank statements:</strong> 8 Indian bank layouts into one 7-column Tally ledger, using table parsing or word coordinates.</li></ul></div></div>
     <div class="role"><p class="mute">Dec 2024 to Feb 2025</p><div><h3>Computer Vision Intern, Edocsmart (Pingaaksh Systems)</h3>
-      <ul><li>Built the company's first automated invoice extraction system with OpenCV and Tesseract. It handled 45 of 59 pharmaceutical supplier formats in the first client rollout.</li>
-      <li>Split it into swappable stages, which is why the LLM version could later replace only the parser.</li></ul></div></div>
+      <p>Built the company's first automated invoice extraction system, in OpenCV and Tesseract. It handled 45 of 59 pharmaceutical supplier formats (76%) in the first client rollout.</p>
+      <ul><li><strong>Clean-up:</strong> removed blue-ink signatures by HSV mask and barcodes by shape, then flattened the page with a four-corner perspective warp.</li>
+      <li><strong>Finding the table:</strong> located it by OCRing header words such as HSN, Qty and Rate, because the biggest contour is usually the page, not the table.</li>
+      <li><strong>Reading details:</strong> three fallbacks in order: img2table, OpenCV rectangles, then row-by-row OCR.</li>
+      <li><strong>Rebuilding rows:</strong> erased grid lines, boxed each word group, and grouped boxes into rows by half the mean box height.</li>
+      <li><strong>Structure:</strong> every stage was its own class, so the later LLM version could replace only the parser.</li></ul></div></div>
+    <p style="padding-block:1.2rem;border-top:1px solid var(--rule)"><a class="more" href="work/invoice-extraction.html">See both pipelines step by step</a></p>
     <div class="role"><p class="mute">Aug 2026 to May 2028</p><div><h3>M.S. Computer Science, University of Southern California</h3><p>GPA 4.0 / 4.0</p></div></div>
     <div class="role"><p class="mute">Aug 2022 to May 2026</p><div><h3>B.Tech Computer Science, Indus University</h3><p>GPA 9.38 / 10</p></div></div>
     <div class="role"><p class="mute">2025</p><div><h3>Preprint</h3><p><a href="https://arxiv.org/abs/2507.07029">Design and Implementation of an OCR-Powered Pipeline for Table Extraction from Invoices</a>, sole author. arXiv:2507.07029 [cs.CV]</p></div></div>

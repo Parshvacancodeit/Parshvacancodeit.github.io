@@ -35,7 +35,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em;
 a:hover { color: var(--accent); text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 ::selection { background: var(--accent); color: #fff; }
-code { font: 500 .9em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+code { white-space: nowrap; font: 500 .9em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 9; }
@@ -182,6 +182,20 @@ tr.on td { background: #f7e3e5; }
 .pipe li b { display: block; font-weight: 640; }
 .pipe .new { background: var(--accent); color: #fff; }
 
+.flow { padding: clamp(1rem, 2.4vw, 1.7rem); border: 1px solid var(--rule); }
+.flow ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
+.flow li { position: relative; margin: 0 !important; padding: .75rem .8rem; background: var(--wash); font-size: .92rem; line-height: 1.38; }
+.flow li b { display: block; font-weight: 640; }
+.flow li:not(:last-child)::after { content: "→"; position: absolute; right: -1.2rem; top: 50%; translate: 0 -50%; color: var(--mute); }
+.flow .new { background: var(--accent); color: #fff; }
+.flow .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; margin-block: 1.4rem; }
+.flow .split h3 { font-size: .98rem; padding-top: .8rem; border-top: 2px solid var(--accent); margin-bottom: .7rem; }
+.flow .split ol { grid-template-columns: 1fr; gap: 1.5rem; }
+.flow .split li:not(:last-child)::after { content: "↓"; right: auto; left: .8rem; top: auto; bottom: -1.5rem; translate: none; }
+.flow .out { grid-template-columns: 1fr; }
+.flow > .out { margin-top: 1.4rem; }
+.flow .out li { background: var(--ink); color: #fff; text-align: center; }
+
 .route { border: 1px solid var(--rule); padding: clamp(1.1rem, 2.6vw, 1.9rem); }
 .route .set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .route label { font-size: .92rem; color: var(--mute); display: grid; gap: .3rem; }
@@ -206,6 +220,9 @@ tr.on td { background: #f7e3e5; }
   .role { grid-template-columns: minmax(0, 1fr); }
   .row { grid-template-columns: 3.4rem minmax(0, 1fr) 6.6rem; gap: .7rem; font-size: .88rem; }
   .route .set { grid-template-columns: minmax(0, 1fr); }
+  .flow > ol:not(.out) { grid-template-columns: 1fr; gap: 1.5rem; }
+  .flow > ol li:not(:last-child)::after { content: "↓"; right: auto; left: .8rem; top: auto; bottom: -1.5rem; translate: none; }
+  .flow .split { grid-template-columns: 1fr; }
   .pipe ol { grid-template-columns: 1fr 1fr; }
   .pipe li:first-child { grid-column: 1 / -1; padding-bottom: 0; }
   .prose .scroll table { min-width: 35rem; }

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LLM invoice extraction in production | Parshva Patel</title>
-<meta name="description" content="PyTesseract plus Qwen 2.5-32B: 200+ invoice formats, 20 customers, one general prompt, under one cent per page.">
+<meta name="description" content="From OpenCV and Tesseract to a vision LLM: 200+ invoice formats, 20 customers, about a tenth of a cent per page.">
 <link rel="canonical" href="https://parshvacancodeit.github.io/work/invoice-extraction.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="LLM invoice extraction in production | Parshva Patel">
-<meta property="og:description" content="PyTesseract plus Qwen 2.5-32B: 200+ invoice formats, 20 customers, one general prompt, under one cent per page.">
+<meta property="og:description" content="From OpenCV and Tesseract to a vision LLM: 200+ invoice formats, 20 customers, about a tenth of a cent per page.">
 <meta property="og:url" content="https://parshvacancodeit.github.io/work/invoice-extraction.html">
 <meta property="og:image" content="https://parshvacancodeit.github.io/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -36,25 +36,89 @@
 </header>
 <main id="main">
 <div class="wrap">
-<div class="head"><h1>Reading 200+ invoice formats with one prompt</h1><p>I built the rule-based version, watched it hit its ceiling, then replaced its parser with an LLM and measured the result.</p></div>
+<div class="head"><h1>Reading 200+ invoice formats, from contours to a vision LLM</h1><p>I built the rule-based version, watched it hit its ceiling, then replaced it with an LLM and measured the result.</p></div>
 
-<div class="case"><dl class="facts"><div><dt>Role</dt><dd>Applied AI Engineer Intern; earlier, Computer Vision Intern</dd></div><div><dt>Company</dt><dd>Edocsmart (Pingaaksh Systems)</dd></div><div><dt>When</dt><dd>Dec 2024 to Feb 2025, Dec 2025 to Apr 2026</dd></div><div><dt>Stack</dt><dd>Qwen 2.5-32B, PyTesseract, OpenCV, pdfplumber</dd></div><div><dt>Links</dt><dd><a href="https://arxiv.org/abs/2507.07029">Preprint on version 1</a></dd></div></dl><article class="prose"><h2>Two versions, one seam</h2>
-<p>Version 1 was classical computer vision: perspective correction, adaptive thresholding, table-line removal, contour-based cell segmentation, then rules. It handled 45 of 59 pharmaceutical supplier formats (76%) in the first client rollout. Every new layout meant new rules.</p>
-<p>I had split it into swappable stages, so version 2 could replace the parser and leave the rest of the design in place.</p>
-<div class="fig pipe">
-<ol><li>Version 1</li><li><b>Preprocess</b>OpenCV</li><li><b>Detect</b>table regions</li><li><b>OCR</b>Tesseract</li><li><b>Parse</b>rules per layout</li></ol>
-<ol><li>Version 2</li><li><b>Preprocess</b>OpenCV</li><li><b>Detect</b>table regions</li><li><b>OCR</b>PyTesseract</li><li class="new"><b>Parse</b>Qwen 2.5-32B, one general prompt</li></ol>
-</div>
-<h2>Choosing the model</h2>
-<p>I benchmarked Donut, which reads the page image directly, against Qwen 2.5-32B on OCR text, comparing extraction accuracy, latency and token use. Donut could not produce usable structured output on these invoices. Qwen could, at under one cent of LLM spend per page, so Qwen shipped.</p>
-<h2>Measuring it honestly</h2>
-<p>I built a test set across 73 supplier formats in three tiers and audited 24 invoices field by field. Every expected field was extracted. Whether every value was also right depends on the tier:</p>
+<div class="case"><dl class="facts"><div><dt>Role</dt><dd>Applied AI Engineer Intern; earlier, Computer Vision Intern</dd></div><div><dt>Company</dt><dd>Edocsmart (Pingaaksh Systems)</dd></div><div><dt>When</dt><dd>Dec 2024 to Feb 2025, Dec 2025 to Apr 2026</dd></div><div><dt>Stack</dt><dd>Qwen3-VL-Flash, Qwen 2.5-32B, Tesseract, OpenCV, img2table, pdfplumber</dd></div><div><dt>Links</dt><dd><a href="https://arxiv.org/abs/2507.07029">Preprint on version 1</a></dd></div></dl><article class="prose"><h2>Three versions</h2>
 <div class="scroll"><table>
-<thead><tr><th>Tier</th><th class="n">Invoices fully correct</th><th>The rest</th></tr></thead>
-<tbody><tr><th>Normal</th><td class="n">80%</td><td>Minor value fixes</td></tr><tr><th>Moderate</th><td class="n">78%</td><td>Minor value fixes</td></tr><tr class="hit"><th>Complex</th><td class="n">50%</td><td>Minor value fixes</td></tr></tbody></table></div>
-<p class="cap">24 invoices is a small audit, so read these as rough rates. "Fully correct" means no field needed a change.</p>
+<thead><tr><th>Version</th><th>How it reads the page</th><th>What came of it</th></tr></thead>
+<tbody>
+<tr><th>1. Rules</th><td>OpenCV and Tesseract, then layout rules</td><td>45 of 59 supplier formats (76%) worked in the first rollout; new layouts needed new rules</td></tr>
+<tr><th>2. OCR plus LLM</th><td>PyTesseract text into Qwen 2.5-32B</td><td>One general prompt replaced the per-layout rules</td></tr>
+<tr><th>3. Vision LLM</th><td>Page image straight into Qwen3-VL-Flash</td><td>No separate OCR step, so the model sees the layout itself</td></tr>
+</tbody></table></div>
+<h2>Version 1: classical computer vision</h2>
+<p>The inputs were phone photos and scans of pharmaceutical invoices: tilted, stamped, signed and stapled. Most of the work was getting to a clean table before reading a single word.</p>
+<figure class="fig flow">
+<ol><li><b>Remove signatures</b><span>Mask blue ink in HSV, paint it white</span></li><li><b>Remove barcodes</b><span>Merge the bars into one block, paint it white</span></li><li><b>Flatten the page</b><span>Biggest contour, four corners, perspective warp</span></li><li  class="new"><b>Find the header row</b><span>OCR the page, look for words like HSN, Qty, Rate</span></li></ol>
+<div class="split">
+<div><h3>Above the header: party and invoice details</h3><ol><li><b>1. img2table</b><span>Detect boxes, drop duplicates</span></li><li><b>2. OpenCV</b><span>If that fails: Canny edges and rectangles</span></li><li><b>3. Row by row</b><span>If both fail: strip lines, OCR each row</span></li><li><b>Clean</b><span>Pull party name, address, invoice number</span></li></ol></div>
+<div><h3>Below the header: line items</h3><ol><li><b>Erase grid lines</b><span>Find long vertical and horizontal runs, subtract them</span></li><li><b>Box the text</b><span>Dilate words into blobs, take their contours</span></li><li><b>Rebuild rows</b><span>Group boxes by height on the page, sort left to right</span></li><li><b>OCR each box</b><span>Tesseract per cell, then correction</span></li></ol></div>
+</div>
+<ol class="out"><li><b>JSON and CSV</b><span>One record per invoice</span></li></ol>
+<figcaption class="cap">Version 1, redrawn from my original class diagram. Each box was its own class, so any one could be swapped or debugged alone.</figcaption>
+</figure>
+<h3>The biggest shape finds the page, not the table</h3>
+<p>The usual trick is to call the largest contour the table. On these invoices the largest contour is normally the page or its outer frame, and many tables have no border at all. So I used it only for the page. The image edge is trimmed first so the photo's own border can't win. The four corners come from the smallest and largest <code>x + y</code> and <code>y - x</code>, and a perspective warp flattens the page. If the largest contour is under 350,000 px², it is not the document, so the whole image is used.</p>
+<h3>The table is found by its words</h3>
+<p>I OCR the flattened page with word positions and search for about 25 header terms: HSN, description, quantity, rate, amount and their variants. The topmost match gives one y-coordinate. Everything above it is invoice details; everything below it, across the full width, is the line-item table. This works with or without borders, and each half gets a pipeline suited to it.</p>
+<h3>Three ways to read the top half</h3>
+<p>img2table goes first. Boxes that overlap by more than 0.3 IoU count as duplicates. If it finds nothing, OpenCV looks for rectangles using Canny edges and keeps those above 16,000 px². If that fails too, the lines are erased and the region is read row by row, so there is always some output.</p>
+<h3>Rebuilding rows without a grid</h3>
+<p>Grid lines cut through characters and confuse Tesseract, so they go first: long vertical and horizontal kernels isolate the lines, which are thickened and subtracted. A 2×5 kernel then smears each word sideways into a blob. Blobs under 700 px² or 20 px tall are noise. Two boxes belong to the same row if their tops differ by less than half the mean box height, a threshold that adapts to each invoice's font size. Rows are sorted left to right and each box is OCRed alone.</p>
+<h3>Where it broke</h3>
+<p>I logged failures supplier by supplier. They shared one cause: thresholds tuned for one invoice are wrong for the next.</p>
+<div class="scroll"><table>
+<thead><tr><th>What happened</th><th>Why</th></tr></thead>
+<tbody>
+<tr><th>Large headings split into fragments</th><td>The dilation kernel suits body text, not a big party name</td></tr>
+<tr><th>Neighbouring headers merged</th><td>In very small print the same kernel bridges the gap between words</td></tr>
+<tr><th>Some numbers skipped</th><td>They fell under the contour size filter</td></tr>
+<tr><th>Header row not found</th><td>Blue header text was erased as if it were a signature</td></tr>
+<tr><th>Page edge missed</th><td>Coloured borders confused the contour step</td></tr>
+<tr><th>Values landed in the wrong column</th><td>Tilted or overlapping print</td></tr>
+</tbody></table></div>
+<h2>Moving to an LLM</h2>
+<p>Because the stages were separate, version 2 could replace the parser and keep the rest. I benchmarked Donut, which reads the page image, against Qwen 2.5-32B on OCR text, comparing accuracy, latency and token use. Donut could not produce usable structured output on these invoices, so Qwen shipped. The pipeline later moved to Qwen3-VL-Flash, which takes the image directly.</p>
+<figure class="fig flow">
+<ol><li><b>Page image</b><span>Sent as is, no OCR step</span></li><li  class="new"><b>Prompt</b><span>General rules, plus supplier rules where needed</span></li><li><b>Qwen3-VL-Flash</b><span>Temperature 0.1, short thinking budget</span></li><li><b>Field map</b><span>366 label spellings to 26 standard fields</span></li></ol>
+<ol class="out"><li><b>Line items and invoice details</b><span>One row per product, ready for CSV</span></li></ol>
+<figcaption class="cap">The current version. The model reads layout and text together.</figcaption>
+</figure>
+<h3>What the prompt has to say</h3>
+<ul>
+<li><strong>Never invent.</strong> A missing value stays blank and an unreadable one is marked unclear. The model may not calculate or infer.</li>
+<li><strong>Headers define meaning, position does not.</strong> One product is one row, even when it wraps over several lines.</li>
+<li><strong>Two values in one cell become two columns.</strong> A cell headed "Material / HSN" is split in the order the header lists them.</li>
+<li><strong>Group headings carry down.</strong> A parcel or reference number applies to every line until the next one.</li>
+<li><strong>Charges are not products.</strong> Freight, tax and round-off rows are kept out of the item table and reported separately.</li>
+</ul>
+<h3>One field, 45 names</h3>
+<p>Suppliers do not agree on what to call anything. A PO number appears as "Customer PO", "Your Ref No", "External Document No." and dozens more. I built a map from 366 label spellings to 26 standard fields, with priority rules for when several match: an explicit "Invoice" label beats a generic one, and invoice date beats posting date.</p>
+<h3>General first, specific when needed</h3>
+<p>One general prompt handles most suppliers. I went through seven versions of it and kept each working one, so a change that broke earlier invoices could be undone. The hardest formats get their own prompt or column map, so a fix for one supplier cannot break another.</p>
+<h3>Cost</h3>
+<div class="scroll"><table>
+<thead><tr><th>Per page</th><th class=n>Average</th><th class=n>Highest seen</th></tr></thead>
+<tbody>
+<tr><th>Input tokens</th><td class=n>1,389</td><td class=n>2,000</td></tr>
+<tr><th>Output tokens</th><td class=n>2,387</td><td class=n>4,500</td></tr>
+<tr><th>Cost</th><td class=n>₹0.094, about a tenth of a US cent</td><td class=n></td></tr>
+</tbody></table></div>
+<p class="cap">Measured on 11 invoices: 2 normal, 4 moderate, 5 complex.</p>
+<h2>Measuring it honestly</h2>
+<p>I sorted 73 supplier formats into three tiers and audited 24 invoices field by field, weighted toward the hard ones. Every expected field was captured. Whether every value was also right depends on the tier:</p>
+<div class="scroll"><table>
+<thead><tr><th>Tier</th><th class=n>Formats</th><th class=n>Audited</th><th class=n>Fully correct</th><th class=n>Rate</th></tr></thead>
+<tbody>
+<tr><th>Normal: clear, consistent tables</th><td class=n>40</td><td class=n>5</td><td class=n>4</td><td class=n>80%</td></tr>
+<tr><th>Moderate: layout variations</th><td class=n>22</td><td class=n>9</td><td class=n>7</td><td class=n>78%</td></tr>
+<tr><th>Complex: multi-page, nested, embedded images</th><td class=n>11</td><td class=n>10</td><td class=n>5</td><td class=n>50%</td></tr>
+<tr><th>Total</th><td class=n>73</td><td class=n>24</td><td class=n>16</td><td class=n>67%</td></tr>
+</tbody></table></div>
+<p class="cap">"Fully correct" means no field needed a change. The total is lower than a typical mix would score, because 10 of the 24 were complex.</p>
+<p>The audit was useful for what it caught: later pages of a multi-page invoice losing their items, the customer's name filled in as the supplier, two-line rows counted twice, and line breaks cutting item codes short. A few days later, a run over 77 suppliers completed 70. The other 7 vary too much from one invoice to the next, and I flagged them for manual review.</p>
 <h2>Closing 38 customer errors</h2>
-<p>The 38 reports fell into a few recurring classes. I closed them with supplier-specific prompts and column mappings for the hardest formats. Each fix was verified in the live web app. The general prompt still handles everything else.</p><div id="invoice" class="demo">
+<p>The 38 reports fell into a few recurring classes. I closed them with supplier-specific prompts and column mappings, and checked each fix in the live web app.</p><div id="invoice" class="demo">
   <div class="pick" role="group" aria-label="Error class"><button type="button" data-k="po" aria-pressed="false">Wrong PO number</button><button type="button" data-k="sku" aria-pressed="true">Merged SKU, UPC, description</button><button type="button" data-k="freight" aria-pressed="false">Freight as a line item</button><button type="button" data-k="total" aria-pressed="false">Missing total</button></div>
   <div class="inv">
     <div class="doc"><div class="sheet">
@@ -76,7 +140,12 @@
   <p class="cap">The invoice and the wrong values are illustrations. The four error classes are real ones that customers reported.</p>
 </div>
 <h2>Bank statements</h2>
-<p>A second extractor covers 8 Indian bank layouts. Bordered statements go through pdfplumber's table finder. Borderless ones have no lines to find, so I assign words to columns by their x-coordinates. Both paths output one standard 7-column ledger that imports into Tally.</p></article></div>
+<p>A second extractor covers 8 Indian bank layouts, without an LLM. Keywords on the first page identify the bank, which picks one of two methods:</p>
+<ul>
+<li><strong>Tables,</strong> for Axis, Kotak and two SBI layouts. pdfplumber reads the grid and header names are matched to standard columns.</li>
+<li><strong>Coordinates,</strong> for Bank of Baroda, HDFC, ICICI and Indian Bank. Every word comes with its x and y position. Words are grouped into lines by y and assigned to columns by x. Descriptions that wrap onto new lines are merged into the nearest dated transaction.</li>
+</ul>
+<p>Both strip commas and Cr/Dr markers, skip opening-balance and carried-forward rows, and output one 7-column ledger that imports into Tally.</p></article></div>
 <p class="next">Next: <a class="more" href="drift.html">DRIFT: LLMs misread casual text</a></p>
 </div>
 </main>
