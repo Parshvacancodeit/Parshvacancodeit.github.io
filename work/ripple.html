@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ripple: AI campus issue routing | Parshva Patel</title>
+<meta name="description" content="Photo to work order to fixed alert, built and deployed by three people in 24 hours at the AI@USC Hackathon.">
+<link rel="canonical" href="https://parshvacancodeit.github.io/work/ripple.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ripple: AI campus issue routing | Parshva Patel">
+<meta property="og:description" content="Photo to work order to fixed alert, built and deployed by three people in 24 hours at the AI@USC Hackathon.">
+<meta property="og:url" content="https://parshvacancodeit.github.io/work/ripple.html">
+<meta property="og:image" content="https://parshvacancodeit.github.io/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/site.js" defer></script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap">
+  <a class="me" href="../">Parshva Patel</a>
+  <nav aria-label="Main">
+    <a href="../#work">Work</a>
+    <a class="opt" href="../#experience">Experience</a>
+    <a href="../parshva-patel-resume.pdf">Résumé</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+<main id="main">
+<div class="wrap">
+<div class="head"><h1>Ripple: from a photo to the right office</h1><p>Students photograph a broken thing on campus. Ripple writes the report, finds duplicates, routes it, and tells everyone who reported it when it is fixed.</p></div>
+
+<div class="case"><dl class="facts"><div><dt>Role</dt><dd>Team lead</dd></div><div><dt>Team</dt><dd>Three people</dd></div><div><dt>When</dt><dd>AI@USC Hackathon, Nov 2026, 24 hours, 90 teams</dd></div><div><dt>Stack</dt><dd>Next.js, TypeScript, Supabase, Claude API, MediaPipe</dd></div><div><dt>Links</dt><dd><a href="https://github.com/Parshvacancodeit/AI-USC">Source on GitHub</a></dd></div></dl><article class="prose"><h2>One loop, end to end</h2>
+<ol>
+<li><strong>Photo.</strong> Faces are detected and pixelated on the phone before anything uploads.</li>
+<li><strong>Report.</strong> Claude reads the photo and fills in category, title, description and priority. The student can edit all of it.</li>
+<li><strong>Duplicates.</strong> Up to three recent issues at the same place and category are compared with the new photo. The student decides if it is the same one.</li>
+<li><strong>Work order.</strong> Rules choose the office. Claude drafts the text. A supervisor approves before anything is sent.</li>
+<li><strong>Fix check.</strong> The office uploads an after photo and Claude compares it with the original. A person confirms.</li>
+<li><strong>Fixed.</strong> Every phone that reported the issue gets a real-time alert.</li>
+</ol>
+<h2>AI suggests, rules route</h2>
+<p>The model never picks the office. It names the problem type; a first-match rule table does the rest, using the kind of building and whether the problem is inside or out. That covers 118 campus locations and 12 offices, and it can always say why. This is the same rule table, running in your browser:</p>
+<form id="route" class="fig route" onsubmit="return false">
+<div class="set">
+<label>Problem<select><option value="cleanliness">Trash or spill</option><option value="broken_equipment">Broken equipment</option><option value="water_leak">Water leak</option><option value="elevator_access">Elevator or accessibility</option><option value="tech">Printer, Wi-Fi or screen</option><option value="grounds">Paths, benches, bike racks</option><option value="safety_hazard">Safety hazard</option></select></label>
+<label>Kind of place<select><option value="academic">Academic building</option><option value="residence">Residence hall</option><option value="library">Library</option><option value="dining">Dining hall</option><option value="athletic">Gym or field</option><option value="parking">Parking structure</option><option value="outdoor">Open campus</option></select></label>
+<label>Where<select><option value="in">Inside</option><option value="out">Outside, next to it</option></select></label>
+</div>
+<output aria-live="polite"></output>
+</form>
+<p class="cap">Office names are the placeholders we used at the hackathon, not confirmed USC contacts.</p>
+<h2>AI is never a dependency</h2>
+<p>If a Claude call fails or times out, the student gets a manual form, the work order comes from a template and recurring-issue detection falls back to a count. We tested this by pointing the API client at a dead port. All 29 end-to-end pipeline tests pass.</p>
+<p>Emergencies are out of scope on purpose. If the photo shows a fire, injury or crime, the app creates no report and shows the number for campus safety. Reports about people are refused.</p>
+<h2>Status</h2>
+<p>This was a hackathon demo with a demo office dashboard. It has not been adopted by USC.</p></article></div>
+<p class="next">Next: <a class="more" href="ray-repair.html">Ray Repair: real-time neural denoising</a></p>
+</div>
+</main>
+<footer class="end" id="contact">
+  <div class="wrap">
+    <h2>I'm looking for a generative AI or machine learning internship.</h2>
+    <a class="mail" href="mailto:parshvad@usc.edu">parshvad@usc.edu</a>
+    <ul>
+      <li><a href="https://github.com/Parshvacancodeit">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/parshvapatel13/">LinkedIn</a></li>
+      <li><a href="https://arxiv.org/abs/2507.07029">arXiv</a></li>
+      <li><a href="../parshva-patel-resume.pdf">Résumé (PDF)</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

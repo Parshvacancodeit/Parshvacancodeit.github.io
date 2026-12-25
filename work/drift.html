@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRIFT: LLM robustness to casual text | Parshva Patel</title>
+<meta name="description" content="Seven Qwen2.5 sizes from 0.5B to 72B lose 8 to 17 accuracy points when the same answer is written casually.">
+<link rel="canonical" href="https://parshvacancodeit.github.io/work/drift.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DRIFT: LLM robustness to casual text | Parshva Patel">
+<meta property="og:description" content="Seven Qwen2.5 sizes from 0.5B to 72B lose 8 to 17 accuracy points when the same answer is written casually.">
+<meta property="og:url" content="https://parshvacancodeit.github.io/work/drift.html">
+<meta property="og:image" content="https://parshvacancodeit.github.io/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/site.js" defer></script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap">
+  <a class="me" href="../">Parshva Patel</a>
+  <nav aria-label="Main">
+    <a href="../#work">Work</a>
+    <a class="opt" href="../#experience">Experience</a>
+    <a href="../parshva-patel-resume.pdf">Résumé</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+<main id="main">
+<div class="wrap">
+<div class="head"><h1>DRIFT: the same yes, texted casually, becomes a no</h1><p>We rewrote 360 indirect answers the way people actually text, kept the meaning fixed, and measured what seven sizes of one model family lost.</p></div>
+
+<div class="case"><dl class="facts"><div><dt>Role</dt><dd>Evaluation, model loading, deployment</dd></div><div><dt>Team</dt><dd>Six people, CSCI 544 at USC</dd></div><div><dt>When</dt><dd>Fall 2026</dd></div><div><dt>Models</dt><dd>Qwen2.5-Instruct 0.5B to 72B, RoBERTa-large baseline</dd></div><div><dt>Compute</dt><dd>USC CARC, A100 and L40S</dd></div><div><dt>Stack</dt><dd>PyTorch, Hugging Face, Slurm</dd></div></dl><article class="prose"><h2>The setup</h2>
+<p>Ask someone if they like the beach and they say "I love getting sand between my toes". You hear yes. DRIFT asks whether a model still hears yes when that answer is slangy, fragmented or reworded. The team wrote six rewrites of each of 360 answers by hand, 2,157 in total, and a second person checked that every rewrite kept its meaning. The items are half yes and half no.</p>
+<h2>Reading probabilities, not text</h2>
+<p>Each prompt ends where the next word must be Yes or No. I read P(Yes) and P(No) from the logits and take the larger. Nothing is generated, so there is no parsing, every row has a confidence, and every run repeats exactly. Seven models and seven conditions come to more than 120K scored prompts.</p>
+<h2>Results</h2>
+<div class="scroll"><table>
+<thead><tr><th>Model</th><th class="n">Original, %</th><th class="n">Casual, %</th><th class="n">Drop, points</th><th class="n">AUC, original</th><th class="n">AUC, casual</th><th class="n">Right on all 7 versions, %</th></tr></thead><tbody><tr><th>Qwen2.5-0.5B</th><td class="n">73.9</td><td class="n">63.6</td><td class="n">10.3</td><td class="n">0.856</td><td class="n">0.738</td><td class="n">33.1</td></tr><tr><th>Qwen2.5-1.5B</th><td class="n">86.4</td><td class="n">71.7</td><td class="n">14.7</td><td class="n">0.941</td><td class="n">0.791</td><td class="n">44.2</td></tr><tr><th>Qwen2.5-3B</th><td class="n">63.9</td><td class="n">55.8</td><td class="n">8.1</td><td class="n">0.889</td><td class="n">0.703</td><td class="n">49.2</td></tr><tr><th>Qwen2.5-7B</th><td class="n">88.9</td><td class="n">71.7</td><td class="n">17.2</td><td class="n">0.969</td><td class="n">0.828</td><td class="n">53.6</td></tr><tr><th>Qwen2.5-14B</th><td class="n">91.9</td><td class="n">75.6</td><td class="n">16.4</td><td class="n">0.986</td><td class="n">0.884</td><td class="n">59.7</td></tr><tr><th>Qwen2.5-32B</th><td class="n">95.0</td><td class="n">82.5</td><td class="n">12.5</td><td class="n">0.994</td><td class="n">0.918</td><td class="n">70.3</td></tr><tr><th>Qwen2.5-72B</th><td class="n">93.6</td><td class="n">79.7</td><td class="n">13.9</td><td class="n">0.995</td><td class="n">0.898</td><td class="n">64.4</td></tr><tr><th>RoBERTa, fine-tuned</th><td class="n">96.9</td><td class="n">82.2</td><td class="n">14.7</td><td class="n">0.996</td><td class="n">0.924</td><td class="n"></td></tr></tbody></table></div>
+<p class="cap">Zero-shot, 360 items. "Casual" is slang, reframing and fragments together. Every accuracy drop is significant after Holm correction.</p>
+<ul>
+<li><strong>Every size drops.</strong> The AUC drop is significant in 21 of 21 combinations of model and prompt wording.</li>
+<li><strong>Size buys accuracy, not robustness.</strong> 72B loses more than 0.5B.</li>
+<li><strong>Task training does not protect.</strong> RoBERTa fine-tuned on this exact task starts highest and still loses 14.7 points.</li>
+<li><strong>Wording matters, typography does not.</strong> Removing punctuation costs 0.4 points on average; slang costs 7.5.</li>
+</ul>
+<h2>Try the rewrites</h2><div id="drift" class="demo">
+  <div class="pick" role="group" aria-label="How the answer is rewritten"><button type="button" data-k="depunct" aria-pressed="false">No punctuation</button><button type="button" data-k="frag" aria-pressed="false">Fragments</button><button type="button" data-k="reframe" aria-pressed="false">Reframed</button><button type="button" data-k="slang" aria-pressed="false">Slang</button><button type="button" data-k="l2" aria-pressed="false">Slang + reframed</button><button type="button" data-k="l3" aria-pressed="true">All three</button></div>
+  <div class="drift">
+    <div>
+      <div class="talk"><p>Is the beach a place you like to spend time?</p><p class="a"></p></div>
+      <p class="score" aria-live="polite"></p>
+      <p class="cap">Original answer: “I love getting sand between my toes.” All 7 sizes read that as yes.</p>
+    </div>
+    <div>
+      <div class="key"><span><i></i>original wording</span><span><i class="f"></i>rewritten</span><span>accuracy on 360 items, % (50 is chance)</span></div>
+      <div class="rows"></div>
+      <div class="row axis" aria-hidden="true"><span></span><span class="track"><span style="left:0">50</span><span style="left:50%">75</span><span style="left:100%">100</span></span><span></span></div>
+    </div>
+  </div>
+</div>
+<h2>The errors go one way</h2>
+<p>Casual yes answers get read as no. For 7B, accuracy on yes items falls from 79% to 48%, while no items stay at 96% or above. The models are also sure of themselves: asked "Do you like rock?", the reply "is the sky blue" takes 72B's P(Yes) from about 1.0 to 0.00.</p>
+<h2>What helps</h2>
+<p>Five solved examples in the same casual style close a third to a half of the gap, but only from 7B up. Smaller models show no clear learning.</p>
+<h2>Two checks that mattered</h2>
+<p><strong>A quantization artifact.</strong> One model scored 56% when loaded in 4-bit and 74% in bf16. That gap is larger than the effect we were measuring, so every reported run uses bf16.</p>
+<p><strong>Leakage.</strong> Few-shot examples come from the same pool as the test items. I checked all 158,571 examples used: none came from its own test item.</p>
+<h2>Limits</h2>
+<p>This is one model family, in English, on yes/no questions. Meaning was checked by one second reader per rewrite, so we report no agreement score. The size of the drop varies with prompt wording for models of 14B and below.</p></article></div>
+<p class="next">Next: <a class="more" href="ripple.html">Ripple: campus issue routing</a></p>
+</div>
+</main>
+<footer class="end" id="contact">
+  <div class="wrap">
+    <h2>I'm looking for a generative AI or machine learning internship.</h2>
+    <a class="mail" href="mailto:parshvad@usc.edu">parshvad@usc.edu</a>
+    <ul>
+      <li><a href="https://github.com/Parshvacancodeit">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/parshvapatel13/">LinkedIn</a></li>
+      <li><a href="https://arxiv.org/abs/2507.07029">arXiv</a></li>
+      <li><a href="../parshva-patel-resume.pdf">Résumé (PDF)</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ray Repair: real-time neural denoising | Parshva Patel</title>
+<meta name="description" content="A motion-aware recurrent U-Net that denoises 1-spp path tracing live in Unreal Engine at about 30 fps on an RTX 3060 Ti.">
+<link rel="canonical" href="https://parshvacancodeit.github.io/work/ray-repair.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ray Repair: real-time neural denoising | Parshva Patel">
+<meta property="og:description" content="A motion-aware recurrent U-Net that denoises 1-spp path tracing live in Unreal Engine at about 30 fps on an RTX 3060 Ti.">
+<meta property="og:url" content="https://parshvacancodeit.github.io/work/ray-repair.html">
+<meta property="og:image" content="https://parshvacancodeit.github.io/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/site.js" defer></script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap">
+  <a class="me" href="../">Parshva Patel</a>
+  <nav aria-label="Main">
+    <a href="../#work">Work</a>
+    <a class="opt" href="../#experience">Experience</a>
+    <a href="../parshva-patel-resume.pdf">Résumé</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+<main id="main">
+<div class="wrap">
+<div class="head"><h1>Ray Repair: one light sample per pixel, 30 frames per second</h1><p>A recurrent network that rebuilds a frame from almost nothing, small enough to run inside Unreal Engine on a mid-range GPU.</p></div>
+<div style="margin-top:2.5rem"><div class="cmp big" style="--p:46">
+    <picture><source media="(max-width: 40rem)" srcset="../img/hall-noisy-m.webp"><img src="../img/hall-noisy.webp" alt="Dark interior hall at one sample per pixel, almost entirely black" draggable="false"></picture>
+    <div class="after"><picture><source media="(max-width: 40rem)" srcset="../img/hall-clean-m.webp"><img src="../img/hall-clean.webp" alt="" draggable="false"></picture></div>
+    <span class="tag l">1 sample per pixel</span><span class="tag r">Our network</span><span class="bar"></span>
+    <input type="range" min="0" max="100" step="0.1" value="46" aria-label="Drag to denoise the frame">
+  </div></div>
+<div class="case"><dl class="facts"><div><dt>Role</dt><dd>Model, training, evaluation, ONNX export</dd></div><div><dt>Team</dt><dd>Six people, split between ML and graphics</dd></div><div><dt>When</dt><dd>Fall 2026, USC</dd></div><div><dt>Stack</dt><dd>PyTorch, ONNX, DirectML, Unreal Engine 5, Slurm</dd></div><div><dt>Links</dt><dd><a href="https://parshvacancodeit.github.io/ray-repair-compare/">Comparison viewer</a></dd></div></dl><article class="prose"><h2>The problem</h2>
+<p>Path tracing converges slowly. At one sample per pixel, most pixels in an interior receive no light at all. Offline renderers wait for hundreds of samples; a game has a few milliseconds. The network has to infer the missing lighting from one noisy sample, the renderer's guide buffers (base colour, normals, depth, motion) and what it remembers from earlier frames.</p>
+<h2>The pipeline</h2>
+<ol>
+<li><strong>Demodulate.</strong> Divide texture out of the noisy colour so the network only sees lighting.</li>
+<li><strong>Downsample 3×3 by area.</strong> At 640×360, each input pixel averages nine samples. This makes the network faster and its input cleaner.</li>
+<li><strong>Denoise with memory.</strong> A 9.2M-parameter recurrent U-Net carries five hidden states between frames, each warped along the engine's motion vectors.</li>
+<li><strong>Remodulate at full resolution.</strong> Upsample the lighting and multiply by the 1080p texture, so texture detail never passes through the network.</li>
+<li><strong>Correct colour per tile.</strong> Rescale each 64×64 tile so its mean matches the raw input.</li>
+</ol>
+<p>All five steps ship as one ONNX graph. ONNX cannot export area pooling with uneven sizes, and 1080 does not divide by 16, so I rewrote the tile averaging as multiplication by constant matrices. It matches PyTorch to about 1e-5 at 1080p.</p>
+<figure><video src="../img/wipe.mp4" poster="../img/wipe-poster.jpg" controls muted loop playsinline preload="none" width="960" height="540" style="width:100%;height:auto;background:#0b0b0c"></video><figcaption class="cap">The shipped model on consecutive Unreal frames, with the split sweeping across. Run offline on engine-rendered frames.</figcaption></figure>
+<h2>Results</h2>
+<div class="scroll"><table>
+<thead><tr><th>Measurement</th><th class="n">Result</th><th>Setup</th></tr></thead>
+<tbody>
+<tr><th>Median frame time in Unreal</th><td class="n">29.8 ms</td><td>1920×1080, RTX 3060 Ti, UE 5.8, FP32</td></tr>
+<tr><th>One-third vs full resolution</th><td class="n">28.9 vs 147.8 ms</td><td>Whole pipeline in PyTorch, equal quality</td></tr>
+<tr><th>Against SVGF, speed</th><td class="n">17× faster</td><td>Our PyTorch SVGF, 495.6 ms</td></tr>
+<tr><th>Against SVGF, quality</th><td class="n">+0.83 dB PSNR</td><td>NoiseBase Test8, better on 8 of 9 sequences</td></tr>
+<tr><th>Recurrent state</th><td class="n">510 → 57 MB</td><td>Fits consumer GPUs</td></tr>
+</tbody></table></div>
+<h2>The missing red</h2>
+<p>On a magenta-lit street, the output kept only about 20% of the red and blue. The raw input had the right colour, so the loss came from us. Two causes: a firefly clamp that capped R, G and B at one shared value, which cuts saturated pixels hardest; and a log-L1 loss that pulls toward the median of noisy samples, which is darker than the mean.</p>
+<p>I tried the cheap fix first: correct the output after the network, with no retraining.</p>
+<div class="scroll"><table>
+<thead><tr><th>Variant</th><th class="n">PSNR, dB</th><th class="n">Flicker</th><th class="n">Colour error</th><th>Decision</th></tr></thead>
+<tbody>
+<tr><th>No correction</th><td class="n">27.30</td><td class="n">0.098</td><td class="n">0.676</td><td></td></tr>
+<tr><th>One gain per frame</th><td class="n">25.33</td><td class="n">0.120</td><td class="n">0.011</td><td>Rejected: right on average, wrong locally</td></tr>
+<tr class="hit"><th>One gain per 64×64 tile</th><td class="n">28.36</td><td class="n">0.100</td><td class="n">0.362</td><td>Shipped</td></tr>
+<tr><th>Tile gains smoothed over time</th><td class="n">28.09</td><td class="n">0.099</td><td class="n">0.446</td><td>Rejected: worse colour</td></tr>
+<tr><th>Best fine-tune, plus tile gain</th><td class="n">28.49</td><td class="n">0.127</td><td class="n">0.344</td><td>Rejected: 27% more flicker</td></tr>
+</tbody></table></div>
+<p class="cap">NoiseBase Test8, 9 scenes × 16 frames. Lower is better for flicker and colour error.</p>
+<p>The fine-tune scored highest on PSNR and I still rejected it. A 0.13 dB gain is invisible in playback; 27% more flicker is not.</p>
+<h2>Checking the data first</h2>
+<p>Two bugs would have quietly ruined training. The first copy of our Unreal dataset had frozen reference frames: base-colour correlation between the noisy and clean frames fell from 0.99 to 0.13 partway through, and three "different" references were byte-identical. We rejected that copy and re-extracted the 112 GB archive into 999 clean 1080p pairs.</p>
+<p>The second was the motion-vector sign. I warped one frame's base colour into the next under each convention and kept the one with the lowest error: 0.0045, against 0.0174 with no motion and 0.0186 with the sign flipped.</p>
+<h2>Three networks, one door</h2>
+<div class="cmp wide" style="--p:50">
+    <img src="../img/door-noisy.webp" alt="Close-up of a carved door at one sample per pixel, mostly black with speckles" loading="lazy" draggable="false">
+    <div class="after"><img src="../img/door-kpn.webp" alt="" loading="lazy" draggable="false"></div>
+    <span class="tag l">1 sample per pixel</span><span class="tag r">Kernel network</span><span class="bar"></span>
+    <input type="range" min="0" max="100" step="0.1" value="50" aria-label="Drag to denoise the door">
+  </div>
+<p class="cap">An earlier team model, nb-KPN, which predicts filter kernels in place of colours. The team compared direct, kernel-predicting and recurrent designs before shipping the recurrent one.</p>
+<h2>What still fails</h2>
+<ul>
+<li><strong>Very dark interiors</strong> show soft smudges where almost no pixel catches light.</li>
+<li><strong>Sharp shadows and reflections</strong> come out softer than a converged render, because lighting is denoised at one-third resolution.</li>
+<li><strong>Sky edges</strong> can show a faint bright halo.</li>
+<li><strong>Speed</strong> is about 30 fps, not 60. An FP16 export is ready at half the file size but has not been timed in the engine.</li>
+</ul></article></div>
+<p class="next">Next: <a class="more" href="invoice-extraction.html">Invoice extraction with an LLM</a></p>
+</div>
+</main>
+<footer class="end" id="contact">
+  <div class="wrap">
+    <h2>I'm looking for a generative AI or machine learning internship.</h2>
+    <a class="mail" href="mailto:parshvad@usc.edu">parshvad@usc.edu</a>
+    <ul>
+      <li><a href="https://github.com/Parshvacancodeit">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/parshvapatel13/">LinkedIn</a></li>
+      <li><a href="https://arxiv.org/abs/2507.07029">arXiv</a></li>
+      <li><a href="../parshva-patel-resume.pdf">Résumé (PDF)</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM invoice extraction in production | Parshva Patel</title>
+<meta name="description" content="PyTesseract plus Qwen 2.5-32B: 200+ invoice formats, 20 customers, one general prompt, under one cent per page.">
+<link rel="canonical" href="https://parshvacancodeit.github.io/work/invoice-extraction.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LLM invoice extraction in production | Parshva Patel">
+<meta property="og:description" content="PyTesseract plus Qwen 2.5-32B: 200+ invoice formats, 20 customers, one general prompt, under one cent per page.">
+<meta property="og:url" content="https://parshvacancodeit.github.io/work/invoice-extraction.html">
+<meta property="og:image" content="https://parshvacancodeit.github.io/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/site.js" defer></script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap">
+  <a class="me" href="../">Parshva Patel</a>
+  <nav aria-label="Main">
+    <a href="../#work">Work</a>
+    <a class="opt" href="../#experience">Experience</a>
+    <a href="../parshva-patel-resume.pdf">Résumé</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+<main id="main">
+<div class="wrap">
+<div class="head"><h1>Reading 200+ invoice formats with one prompt</h1><p>I built the rule-based version, watched it hit its ceiling, then replaced its parser with an LLM and measured the result.</p></div>
+
+<div class="case"><dl class="facts"><div><dt>Role</dt><dd>Applied AI Engineer Intern; earlier, Computer Vision Intern</dd></div><div><dt>Company</dt><dd>Edocsmart (Pingaaksh Systems)</dd></div><div><dt>When</dt><dd>Dec 2024 to Feb 2025, Dec 2025 to Apr 2026</dd></div><div><dt>Stack</dt><dd>Qwen 2.5-32B, PyTesseract, OpenCV, pdfplumber</dd></div><div><dt>Links</dt><dd><a href="https://arxiv.org/abs/2507.07029">Preprint on version 1</a></dd></div></dl><article class="prose"><h2>Two versions, one seam</h2>
+<p>Version 1 was classical computer vision: perspective correction, adaptive thresholding, table-line removal, contour-based cell segmentation, then rules. It handled 45 of 59 pharmaceutical supplier formats (76%) in the first client rollout. Every new layout meant new rules.</p>
+<p>I had split it into swappable stages, so version 2 could replace the parser and leave the rest of the design in place.</p>
+<div class="fig pipe">
+<ol><li>Version 1</li><li><b>Preprocess</b>OpenCV</li><li><b>Detect</b>table regions</li><li><b>OCR</b>Tesseract</li><li><b>Parse</b>rules per layout</li></ol>
+<ol><li>Version 2</li><li><b>Preprocess</b>OpenCV</li><li><b>Detect</b>table regions</li><li><b>OCR</b>PyTesseract</li><li class="new"><b>Parse</b>Qwen 2.5-32B, one general prompt</li></ol>
+</div>
+<h2>Choosing the model</h2>
+<p>I benchmarked Donut, which reads the page image directly, against Qwen 2.5-32B on OCR text, comparing extraction accuracy, latency and token use. Donut could not produce usable structured output on these invoices. Qwen could, at under one cent of LLM spend per page, so Qwen shipped.</p>
+<h2>Measuring it honestly</h2>
+<p>I built a test set across 73 supplier formats in three tiers and audited 24 invoices field by field. Every expected field was extracted. Whether every value was also right depends on the tier:</p>
+<div class="scroll"><table>
+<thead><tr><th>Tier</th><th class="n">Invoices fully correct</th><th>The rest</th></tr></thead>
+<tbody><tr><th>Normal</th><td class="n">80%</td><td>Minor value fixes</td></tr><tr><th>Moderate</th><td class="n">78%</td><td>Minor value fixes</td></tr><tr class="hit"><th>Complex</th><td class="n">50%</td><td>Minor value fixes</td></tr></tbody></table></div>
+<p class="cap">24 invoices is a small audit, so read these as rough rates. "Fully correct" means no field needed a change.</p>
+<h2>Closing 38 customer errors</h2>
+<p>The 38 reports fell into a few recurring classes. I closed them with supplier-specific prompts and column mappings for the hardest formats. Each fix was verified in the live web app. The general prompt still handles everything else.</p><div id="invoice" class="demo">
+  <div class="pick" role="group" aria-label="Error class"><button type="button" data-k="po" aria-pressed="false">Wrong PO number</button><button type="button" data-k="sku" aria-pressed="true">Merged SKU, UPC, description</button><button type="button" data-k="freight" aria-pressed="false">Freight as a line item</button><button type="button" data-k="total" aria-pressed="false">Missing total</button></div>
+  <div class="inv">
+    <div class="doc"><div class="sheet">
+      <header><div><b>Northline Medical Supply</b><br>Sample supplier, made up</div>
+      <div>Invoice INV-20447<br><span data-f="po">Order no. PO-58213</span></div></header>
+      <table>
+        <thead><tr><th>SKU</th><th class="upc">UPC</th><th>Description</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th></tr></thead>
+        <tbody>
+          <tr data-f="sku"><td>GLV-100-M</td><td class="upc">860004417725</td><td>Nitrile gloves, M, 100 ct</td><td class="n">12</td><td class="n">8.40</td><td class="n">100.80</td></tr>
+          <tr><td>SYR-3ML-50</td><td class="upc">860004417831</td><td>Syringe, 3 mL, 50 ct</td><td class="n">6</td><td class="n">11.25</td><td class="n">67.50</td></tr>
+          <tr data-f="freight"><td></td><td class="upc"></td><td>Freight</td><td class="n">1</td><td class="n"></td><td class="n">14.00</td></tr>
+        </tbody>
+      </table>
+      <p class="n" style="margin-top:1.1rem"><span data-f="total"><b>Total due 182.30</b></span></p>
+    </div></div>
+    <div class="json" tabindex="0" role="region" aria-label="Extracted JSON, wrong lines marked minus and corrected lines marked plus"></div>
+  </div>
+  <p class="why small" aria-live="polite"></p>
+  <p class="cap">The invoice and the wrong values are illustrations. The four error classes are real ones that customers reported.</p>
+</div>
+<h2>Bank statements</h2>
+<p>A second extractor covers 8 Indian bank layouts. Bordered statements go through pdfplumber's table finder. Borderless ones have no lines to find, so I assign words to columns by their x-coordinates. Both paths output one standard 7-column ledger that imports into Tally.</p></article></div>
+<p class="next">Next: <a class="more" href="drift.html">DRIFT: LLMs misread casual text</a></p>
+</div>
+</main>
+<footer class="end" id="contact">
+  <div class="wrap">
+    <h2>I'm looking for a generative AI or machine learning internship.</h2>
+    <a class="mail" href="mailto:parshvad@usc.edu">parshvad@usc.edu</a>
+    <ul>
+      <li><a href="https://github.com/Parshvacancodeit">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/parshvapatel13/">LinkedIn</a></li>
+      <li><a href="https://arxiv.org/abs/2507.07029">arXiv</a></li>
+      <li><a href="../parshva-patel-resume.pdf">Résumé (PDF)</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

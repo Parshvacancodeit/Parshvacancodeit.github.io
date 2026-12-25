@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parshva Patel, applied AI engineer</title>
+<meta name="description" content="CS (AI) master's student at USC. LLM invoice extraction in production, real-time neural denoising in Unreal Engine, and LLM robustness research.">
+<link rel="canonical" href="https://parshvacancodeit.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Parshva Patel, applied AI engineer">
+<meta property="og:description" content="CS (AI) master's student at USC. LLM invoice extraction in production, real-time neural denoising in Unreal Engine, and LLM robustness research.">
+<meta property="og:url" content="https://parshvacancodeit.github.io/">
+<meta property="og:image" content="https://parshvacancodeit.github.io/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Parshva Patel","url":"https://parshvacancodeit.github.io/","email":"mailto:parshvad@usc.edu","affiliation":{"@type":"CollegeOrUniversity","name":"University of Southern California"},"sameAs":["https://github.com/Parshvacancodeit","https://www.linkedin.com/in/parshvapatel13/","https://arxiv.org/abs/2507.07029"]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap">
+  <a class="me" href="./">Parshva Patel</a>
+  <nav aria-label="Main">
+    <a href="./#work">Work</a>
+    <a class="opt" href="./#experience">Experience</a>
+    <a href="parshva-patel-resume.pdf">Résumé</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+<main id="main">
+<div class="wrap hero">
+  <h1>I put models into production and measure where they break.</h1>
+  <div>
+    <p>I'm a CS (AI) master's student at USC. I built the LLM pipeline that reads invoices for 20 customers at under one cent a page, and I trained the denoiser below, which runs live in Unreal Engine.</p>
+    <div class="acts"><a class="btn fill" href="parshva-patel-resume.pdf">Résumé (PDF)</a><a class="btn" href="mailto:parshvad@usc.edu">Email me</a></div>
+  </div>
+</div>
+<figure>
+  <div class="cmp big" data-sweep style="--p:46">
+    <picture><source media="(max-width: 40rem)" srcset="img/hall-noisy-m.webp"><img src="img/hall-noisy.webp" alt="Dark interior hall rendered with one path-traced sample per pixel, almost entirely black with scattered bright dots" draggable="false"></picture>
+    <div class="after"><picture><source media="(max-width: 40rem)" srcset="img/hall-clean-m.webp"><img src="img/hall-clean.webp" alt="" draggable="false"></picture></div>
+    <span class="tag l">1 sample per pixel</span><span class="tag r">Our network</span><span class="bar"></span>
+    <input type="range" min="0" max="100" step="0.1" value="46" aria-label="Drag to denoise the frame">
+  </div>
+  <figcaption class="wrap"><p class="cap">Drag across the frame. The left side is what Unreal's path tracer produces with one light sample per pixel; the right side is what the network rebuilds from it. The dark smudges are a real limit: almost no light samples land there.</p></figcaption>
+</figure>
+
+<div class="wrap" id="work">
+<section class="sec">
+  <div class="lead">
+    <div>
+      <h2>Ray Repair: neural denoising at 30 fps</h2>
+      <p>A 9.2M-parameter recurrent U-Net that turns 1-spp path tracing into a usable frame, exported as a single DirectML-safe ONNX graph and run inside Unreal Engine 5. I worked on the model, training and export in a six-person team.</p>
+      <p>At 1920×1080 on an RTX 3060 Ti it runs at about 30 fps.</p>
+      <p><a class="more" href="work/ray-repair.html">Read the Ray Repair case study</a></p>
+      <p class="stack">PyTorch, ONNX, DirectML, Unreal Engine 5, Slurm</p>
+    </div>
+    <table class="stackt">
+      <thead><tr><th>What changed</th><th class="n">Before</th><th class="n">After</th><th>How</th></tr></thead>
+      <tbody>
+        <tr><th>Full pipeline, PyTorch</th><td class="n" data-l="Before">147.8 ms</td><td class="n" data-l="After">28.9 ms</td><td>Denoise at 640×360, then restore full-resolution texture</td></tr>
+        <tr><th>Recurrent state</th><td class="n" data-l="Before">510 MB</td><td class="n" data-l="After">57 MB</td><td>Five hidden states kept at one-third resolution</td></tr>
+        <tr><th>PSNR, NoiseBase Test8</th><td class="n" data-l="Before">27.30 dB</td><td class="n" data-l="After">28.36 dB</td><td>Per-tile colour gain, no retraining</td></tr>
+        <tr><th>Red kept in Unreal</th><td class="n" data-l="Before">0.71</td><td class="n" data-l="After">0.98</td><td>The same fix, measured on engine frames</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="lead">
+    <h2>Invoice extraction with an LLM, in production</h2>
+    <div>
+      <p>At Edocsmart I replaced my own rule-based OCR system with PyTesseract plus Qwen 2.5-32B. One general prompt now covers 200+ invoice formats for 20 customers. The last stretch was closing 38 field errors that customers reported. Pick an error class to see it.</p>
+      <p><a class="more" href="work/invoice-extraction.html">Read the invoice extraction case study</a></p>
+      <p class="stack">Qwen 2.5-32B, PyTesseract, OpenCV, pdfplumber, Python</p>
+    </div>
+  </div>
+  <div id="invoice" class="demo">
+  <div class="pick" role="group" aria-label="Error class"><button type="button" data-k="po" aria-pressed="false">Wrong PO number</button><button type="button" data-k="sku" aria-pressed="true">Merged SKU, UPC, description</button><button type="button" data-k="freight" aria-pressed="false">Freight as a line item</button><button type="button" data-k="total" aria-pressed="false">Missing total</button></div>
+  <div class="inv">
+    <div class="doc"><div class="sheet">
+      <header><div><b>Northline Medical Supply</b><br>Sample supplier, made up</div>
+      <div>Invoice INV-20447<br><span data-f="po">Order no. PO-58213</span></div></header>
+      <table>
+        <thead><tr><th>SKU</th><th class="upc">UPC</th><th>Description</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th></tr></thead>
+        <tbody>
+          <tr data-f="sku"><td>GLV-100-M</td><td class="upc">860004417725</td><td>Nitrile gloves, M, 100 ct</td><td class="n">12</td><td class="n">8.40</td><td class="n">100.80</td></tr>
+          <tr><td>SYR-3ML-50</td><td class="upc">860004417831</td><td>Syringe, 3 mL, 50 ct</td><td class="n">6</td><td class="n">11.25</td><td class="n">67.50</td></tr>
+          <tr data-f="freight"><td></td><td class="upc"></td><td>Freight</td><td class="n">1</td><td class="n"></td><td class="n">14.00</td></tr>
+        </tbody>
+      </table>
+      <p class="n" style="margin-top:1.1rem"><span data-f="total"><b>Total due 182.30</b></span></p>
+    </div></div>
+    <div class="json" tabindex="0" role="region" aria-label="Extracted JSON, wrong lines marked minus and corrected lines marked plus"></div>
+  </div>
+  <p class="why small" aria-live="polite"></p>
+  <p class="cap">The invoice and the wrong values are illustrations. The four error classes are real ones that customers reported.</p>
+</div>
+</section>
+
+<section class="sec">
+  <div class="lead">
+    <h2>DRIFT: LLMs misread casual text</h2>
+    <div>
+      <p>The same answer, with the same meaning, written the way people text. All seven Qwen2.5 sizes from 0.5B to 72B lose 8 to 17 accuracy points, and larger models are not more robust. I owned evaluation, model loading and deployment: 120K+ prompts on USC's A100 and L40S GPUs. Change the wording and watch accuracy move.</p>
+      <p><a class="more" href="work/drift.html">Read the DRIFT case study</a></p>
+      <p class="stack">PyTorch, Hugging Face Transformers, Slurm</p>
+    </div>
+  </div>
+  <div id="drift" class="demo">
+  <div class="pick" role="group" aria-label="How the answer is rewritten"><button type="button" data-k="depunct" aria-pressed="false">No punctuation</button><button type="button" data-k="frag" aria-pressed="false">Fragments</button><button type="button" data-k="reframe" aria-pressed="false">Reframed</button><button type="button" data-k="slang" aria-pressed="false">Slang</button><button type="button" data-k="l2" aria-pressed="false">Slang + reframed</button><button type="button" data-k="l3" aria-pressed="true">All three</button></div>
+  <div class="drift">
+    <div>
+      <div class="talk"><p>Is the beach a place you like to spend time?</p><p class="a"></p></div>
+      <p class="score" aria-live="polite"></p>
+      <p class="cap">Original answer: “I love getting sand between my toes.” All 7 sizes read that as yes.</p>
+    </div>
+    <div>
+      <div class="key"><span><i></i>original wording</span><span><i class="f"></i>rewritten</span><span>accuracy on 360 items, % (50 is chance)</span></div>
+      <div class="rows"></div>
+      <div class="row axis" aria-hidden="true"><span></span><span class="track"><span style="left:0">50</span><span style="left:50%">75</span><span style="left:100%">100</span></span><span></span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="sec">
+  <div class="roles" style="margin-top:0">
+    <div class="role"><h3>Ripple</h3><div>
+      <p>Photograph a campus problem; Claude classifies it, writes the report and merges duplicates; plain rules pick the office. I led a 3-person team that built and deployed it in 24 hours at the AI@USC Hackathon (90 teams). Every AI step has a manual fallback.</p>
+      <p><a class="more" href="work/ripple.html">Read the Ripple case study and try the router</a></p>
+      <p class="stack">Next.js, TypeScript, Supabase, Claude API, MediaPipe</p></div></div>
+    <div class="role"><h3>Sales tracking system</h3><div>
+      <p>Lead tracking that a 15 to 20 person insurance office uses every day in place of spreadsheets. JWT auth, role-based dashboards for admins, telecallers and executives, and lead assignment and follow-up workflows on PostgreSQL.</p>
+      <p><a class="more" href="https://github.com/Parshvacancodeit/Sales-Tracking">See the frontend code on GitHub</a></p>
+      <p class="stack">React, Node.js, Express, PostgreSQL</p></div></div>
+  </div>
+</section>
+
+<section class="sec" id="experience">
+  <h2>Experience and education</h2>
+  <div class="roles">
+    <div class="role"><p class="mute">Dec 2025 to Apr 2026</p><div><h3>Applied AI Engineer Intern, Edocsmart (Pingaaksh Systems)</h3>
+      <ul><li>Shipped the LLM invoice pipeline after benchmarking Donut against Qwen 2.5-32B on accuracy, latency and token use.</li>
+      <li>Built a three-tier test set across 73 supplier formats and ran a 24-invoice audit on it, field by field.</li>
+      <li>Built a bank-statement extractor for 8 Indian bank layouts that outputs one 7-column ledger for Tally import.</li></ul></div></div>
+    <div class="role"><p class="mute">Dec 2024 to Feb 2025</p><div><h3>Computer Vision Intern, Edocsmart (Pingaaksh Systems)</h3>
+      <ul><li>Built the company's first automated invoice extraction system with OpenCV and Tesseract. It handled 45 of 59 pharmaceutical supplier formats in the first client rollout.</li>
+      <li>Split it into swappable stages, which is why the LLM version could later replace only the parser.</li></ul></div></div>
+    <div class="role"><p class="mute">Aug 2026 to May 2028</p><div><h3>M.S. Computer Science (AI), University of Southern California</h3></div></div>
+    <div class="role"><p class="mute">Aug 2022 to May 2026</p><div><h3>B.Tech Computer Science, Indus University</h3><p>GPA 9.38 / 10</p></div></div>
+    <div class="role"><p class="mute">2025</p><div><h3>Preprint</h3><p><a href="https://arxiv.org/abs/2507.07029">Design and Implementation of an OCR-Powered Pipeline for Table Extraction from Invoices</a>, sole author. arXiv:2507.07029 [cs.CV]</p></div></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Tools I work with</h2>
+  <div class="scroll" style="margin-top:1.6rem"><table>
+    <tbody>
+      <tr><th>LLMs</th><td>Evaluation, prompt engineering, RAG, LangChain, Hugging Face Transformers, Claude, Gemini and OpenRouter APIs</td></tr>
+      <tr><th>ML</th><td>PyTorch, TensorFlow, ONNX, DirectML, OpenCV, Tesseract</td></tr>
+      <tr><th>Graphics</th><td>Unreal Engine 5, path tracing, SVGF, temporal reprojection</td></tr>
+      <tr><th>Web</th><td>React, Next.js, Node.js, Express, FastAPI, Flask, Supabase, Tailwind CSS</td></tr>
+      <tr><th>Data, infra</th><td>PostgreSQL, MongoDB, MySQL, Slurm, Linux, Git, GitHub Actions, Vercel</td></tr>
+      <tr><th>Languages</th><td>Python, C++, TypeScript, JavaScript, SQL</td></tr>
+    </tbody></table></div>
+</section>
+</div>
+</main>
+<footer class="end" id="contact">
+  <div class="wrap">
+    <h2>I'm looking for a generative AI or machine learning internship.</h2>
+    <a class="mail" href="mailto:parshvad@usc.edu">parshvad@usc.edu</a>
+    <ul>
+      <li><a href="https://github.com/Parshvacancodeit">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/parshvapatel13/">LinkedIn</a></li>
+      <li><a href="https://arxiv.org/abs/2507.07029">arXiv</a></li>
+      <li><a href="parshva-patel-resume.pdf">Résumé (PDF)</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
