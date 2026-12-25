@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ray Repair: real-time neural denoising | Parshva Patel</title>
-<meta name="description" content="A motion-aware recurrent U-Net that denoises 1-spp path tracing live in Unreal Engine at about 30 fps on an RTX 3060 Ti.">
+<meta name="description" content="A motion-aware recurrent U-Net that denoises 1-spp path tracing live in Unreal Engine, adding about 17 ms per frame on an RTX 3060 Ti.">
 <link rel="canonical" href="https://parshvacancodeit.github.io/work/ray-repair.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ray Repair: real-time neural denoising | Parshva Patel">
-<meta property="og:description" content="A motion-aware recurrent U-Net that denoises 1-spp path tracing live in Unreal Engine at about 30 fps on an RTX 3060 Ti.">
+<meta property="og:description" content="A motion-aware recurrent U-Net that denoises 1-spp path tracing live in Unreal Engine, adding about 17 ms per frame on an RTX 3060 Ti.">
 <meta property="og:url" content="https://parshvacancodeit.github.io/work/ray-repair.html">
 <meta property="og:image" content="https://parshvacancodeit.github.io/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -31,7 +31,7 @@
 </header>
 <main id="main">
 <div class="wrap">
-<div class="head"><h1>Ray Repair: one light sample per pixel, 30 frames per second</h1><p>A recurrent network that rebuilds a frame from almost nothing, small enough to run inside Unreal Engine on a mid-range GPU.</p></div>
+<div class="head"><h1>Ray Repair: one light sample per pixel, 17 ms per frame</h1><p>A recurrent network that rebuilds a frame from almost nothing, small enough to run inside Unreal Engine on a mid-range GPU.</p></div>
 <div style="margin-top:2.5rem"><div class="cmp big" style="--p:46">
     <picture><source media="(max-width: 40rem)" srcset="../img/hall-noisy-m.webp"><img src="../img/hall-noisy.webp" alt="Dark interior hall at one sample per pixel, almost entirely black" draggable="false"></picture>
     <div class="after"><picture><source media="(max-width: 40rem)" srcset="../img/hall-clean-m.webp"><img src="../img/hall-clean.webp" alt="" draggable="false"></picture></div>
@@ -54,7 +54,7 @@
 <div class="scroll"><table>
 <thead><tr><th>Measurement</th><th class="n">Result</th><th>Setup</th></tr></thead>
 <tbody>
-<tr><th>Median frame time in Unreal</th><td class="n">29.8 ms</td><td>1920×1080, RTX 3060 Ti, UE 5.8, FP32</td></tr>
+<tr><th>Time added per frame in Unreal</th><td class="n">~17 ms</td><td>RTX 3060 Ti</td></tr>
 <tr><th>One-third vs full resolution</th><td class="n">28.9 vs 147.8 ms</td><td>Whole pipeline in PyTorch, equal quality</td></tr>
 <tr><th>Against SVGF, speed</th><td class="n">17× faster</td><td>Our PyTorch SVGF, 495.6 ms</td></tr>
 <tr><th>Against SVGF, quality</th><td class="n">+0.83 dB PSNR</td><td>NoiseBase Test8, better on 8 of 9 sequences</td></tr>
@@ -90,7 +90,6 @@
 <li><strong>Very dark interiors</strong> show soft smudges where almost no pixel catches light.</li>
 <li><strong>Sharp shadows and reflections</strong> come out softer than a converged render, because lighting is denoised at one-third resolution.</li>
 <li><strong>Sky edges</strong> can show a faint bright halo.</li>
-<li><strong>Speed</strong> is about 30 fps, not 60. An FP16 export is ready at half the file size but has not been timed in the engine.</li>
 </ul></article></div>
 <p class="next">Next: <a class="more" href="invoice-extraction.html">Invoice extraction with an LLM</a></p>
 </div>
