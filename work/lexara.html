@@ -14,8 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/site.css">
-<script src="../js/site.js" defer></script>
+<link rel="stylesheet" href="../css/site.css?v=2">
+<script src="../js/site.js?v=2" defer></script>
 
 </head>
 <body>
@@ -38,7 +38,7 @@
 <main id="main">
 <div class="wrap">
 <div class="head"><h1>Lexara: a mock interviewer that listens and explains its score</h1><p>It asks technical questions out loud, transcribes what you say, scores it in the background and writes you a report. I built every part of it.</p></div>
-<figure style="margin-top:2.5rem"><img class="shot" src="../img/lexara-interview.webp" width="1500" height="852" alt="Lexara interview screen: question 1 with a transcribed answer, question 2 being recorded, and the interviewer video on the right"><figcaption class="cap">Mid-interview: the first answer is transcribed and being scored while the second is recorded. Webcam covered for the demo.</figcaption></figure>
+<figure style="margin-top:2.5rem"><img class="shot" src="../img/lexara-screen.webp" width="2000" height="878" style="height:auto" alt="Lexara interview screen: question 1 with a transcribed answer, question 2 being recorded, and the interviewer video on the right"><figcaption class="cap">Mid-interview: the first answer is transcribed and being scored while the second is recorded. Webcam covered for the demo.</figcaption></figure>
 <div class="case"><dl class="facts"><div><dt>Role</dt><dd>Sole developer</dd></div><div><dt>When</dt><dd>Jul to Aug 2025</dd></div><div><dt>Stack</dt><dd>React, Node.js, Express, MongoDB, Python</dd></div><div><dt>Models</dt><dd>Whisper, MPNet sentence embeddings, spaCy</dd></div><div><dt>Links</dt><dd><a href="https://github.com/Parshvacancodeit/InterviewPal">Source on GitHub</a><br><a href="https://www.linkedin.com/feed/update/urn:li:activity:7364659164251328512/">Demo video on LinkedIn</a></dd></div></dl><article class="prose"><h2>One interview, start to finish</h2>
 <ol>
 <li><strong>Set up.</strong> Pick a skill and a difficulty. The bank holds 403 questions across 17 skills, split almost evenly between easy, medium and hard, each with a reference answer and keywords.</li>
@@ -85,7 +85,7 @@
 <li><strong>Push, don't poll.</strong> With a queue, the report could be triggered by the last score arriving.</li>
 <li><strong>Host it.</strong> It runs locally. The models need more memory than the free hosting I tried.</li>
 </ul>
-<figure><img class="shot" loading="lazy" src="../img/lexara-report.webp" width="1500" height="852" alt="Lexara report: average score 4.51 out of 10, five questions, and a bar chart of the score for each question"><figcaption class="cap">The report from the same demo. I answered "I don't know" to question 4, and it scored zero.</figcaption></figure>
+<figure><img class="shot" loading="lazy" src="../img/lexara-result.webp" width="1800" height="1088" style="height:auto" alt="Lexara report: average score 4.51 out of 10, five questions, and a bar chart of the score for each question"><figcaption class="cap">The report from the same demo. I answered "I don't know" to question 4, and it scored zero.</figcaption></figure>
 </article></div>
 <p class="next">Next: <a class="more" href="ray-repair.html">Ray Repair: real-time neural denoising</a></p>
 </div>

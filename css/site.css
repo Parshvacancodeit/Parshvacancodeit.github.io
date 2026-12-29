@@ -27,7 +27,7 @@ body {
   font: 400 1.0625rem/1.58 "Archivo", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-img, video { display: block; max-width: 100%; }
+img, video { display: block; max-width: 100%; height: auto; }
 h1, h2, h3, p, dl, dd, ul, ol, figure, table { margin: 0; }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
