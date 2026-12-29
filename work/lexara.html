@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lexara: AI mock interviewer | Parshva Patel</title>
+<meta name="description" content="A full-stack mock interviewer: spoken questions, Whisper transcription, background scoring with explainable NLP, and a report.">
+<link rel="canonical" href="https://parshvacancodeit.github.io/work/lexara.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lexara: AI mock interviewer | Parshva Patel">
+<meta property="og:description" content="A full-stack mock interviewer: spoken questions, Whisper transcription, background scoring with explainable NLP, and a report.">
+<meta property="og:url" content="https://parshvacancodeit.github.io/work/lexara.html">
+<meta property="og:image" content="https://parshvacancodeit.github.io/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/site.js" defer></script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap">
+  <a class="me" href="../">Parshva Patel</a>
+  <nav class="proj" aria-label="Projects">
+    <a href="../work/ray-repair.html">Ray Repair</a>
+    <a href="../work/invoice-extraction.html">Invoices</a>
+    <a href="../work/drift.html">DRIFT</a>
+    <a href="../work/ripple.html">Ripple</a>
+    <a href="../work/lexara.html" aria-current="page">Lexara</a>
+  </nav>
+  <nav aria-label="Main">
+    <a class="opt" href="../#experience">Experience</a>
+    <a href="../parshva-patel-resume.pdf">Résumé</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+<main id="main">
+<div class="wrap">
+<div class="head"><h1>Lexara: a mock interviewer that listens and explains its score</h1><p>It asks technical questions out loud, transcribes what you say, scores it in the background and writes you a report. I built every part of it.</p></div>
+<figure style="margin-top:2.5rem"><img class="shot" src="../img/lexara-interview.webp" width="1500" height="852" alt="Lexara interview screen: question 1 with a transcribed answer, question 2 being recorded, and the interviewer video on the right"><figcaption class="cap">Mid-interview: the first answer is transcribed and being scored while the second is recorded. Webcam covered for the demo.</figcaption></figure>
+<div class="case"><dl class="facts"><div><dt>Role</dt><dd>Sole developer</dd></div><div><dt>When</dt><dd>Jul to Aug 2025</dd></div><div><dt>Stack</dt><dd>React, Node.js, Express, MongoDB, Python</dd></div><div><dt>Models</dt><dd>Whisper, MPNet sentence embeddings, spaCy</dd></div><div><dt>Links</dt><dd><a href="https://github.com/Parshvacancodeit/InterviewPal">Source on GitHub</a><br><a href="https://www.linkedin.com/feed/update/urn:li:activity:7364659164251328512/">Demo video on LinkedIn</a></dd></div></dl><article class="prose"><h2>One interview, start to finish</h2>
+<ol>
+<li><strong>Set up.</strong> Pick a skill and a difficulty. The bank holds 403 questions across 17 skills, split almost evenly between easy, medium and hard, each with a reference answer and keywords.</li>
+<li><strong>Introduce yourself.</strong> The interviewer greets you aloud. Your spoken introduction is transcribed and parsed for university, course, skills and goals, and the reply mentions what you said and what you left out.</li>
+<li><strong>Confirm.</strong> It asks if you're ready and waits for a spoken yes.</li>
+<li><strong>Answer five questions.</strong> Each is read aloud. You record, pause or stop, and your transcript appears as you go.</li>
+<li><strong>Get a report.</strong> Average score, a chart by question, your best and weakest answers next to the expected ones, and written feedback. Past interviews and reports stay in your account.</li>
+</ol>
+<h2>How one answer moves through the system</h2>
+<figure class="fig flow">
+<ol><li><b>Browser</b><span>React records the answer as WebM audio</span></li><li><b>Express API</b><span>Checks the session, saves the upload</span></li><li><b>ffmpeg</b><span>Converts to 16 kHz mono WAV</span></li><li><b>Whisper</b><span>Returns the transcript</span></li></ol>
+<div class="split">
+<div><h3>The candidate carries on</h3><ol><li><b>Reply</b><span>A short spoken acknowledgement, chosen in the browser</span></li><li><b>Next question</b><span>Fetched and read aloud about two seconds later</span></li></ol></div>
+<div><h3>Scoring runs in the background</h3><ol><li  class="new"><b>Python scorer</b><span>Started by Express, fed the answer as JSON on stdin</span></li><li><b>MongoDB</b><span>Scores and feedback saved on the interview</span></li></ol></div>
+</div>
+<ol class="out"><li><b>Report</b><span>Built once every answer has a score</span></li></ol>
+<figcaption class="cap">What happens to one answer. The API replies before scoring starts, so the two sides never wait for each other.</figcaption>
+</figure>
+<h2>Keeping the conversation moving</h2>
+<p>Scoring an answer means loading language models, which takes far longer than a person will sit in silence. In the first version the interview stopped until the score came back.</p>
+<p>Now the scoring endpoint responds immediately and does the work after the response. The browser speaks a short acknowledgement and asks the next question while a Python process scores the last one. If you say "I don't know", you get encouragement, not a generic "okay".</p>
+<p>That creates a race: the interview can end before the last score is saved. So the report endpoint checks that every answer has a score, retrying every 1.5 seconds up to ten times, before it calculates anything.</p>
+<h2>Scoring without an LLM judge</h2>
+<p>I wanted a score that could be explained and would come out the same every time.</p>
+<div class="scroll"><table>
+<thead><tr><th>Signal</th><th>How it's measured</th><th class="n">Weight</th></tr></thead>
+<tbody>
+<tr><th>Meaning</th><td>Cosine similarity between MPNet embeddings of the answer and the reference, after removing stop words and reducing words to their base form</td><td class="n">0.55</td></tr>
+<tr><th>Key terms</th><td>Share of the expected keywords used, also in base form, so "testing" matches "test"</td><td class="n">0.30</td></tr>
+<tr><th>Length</th><td>Word count and average word length. Shapes the written feedback only</td><td class="n">0</td></tr>
+</tbody></table></div>
+<p>Keyword matching has an obvious hole: "React does not have a router" contains both keywords. spaCy's dependency parse finds what each negation applies to, and those words earn nothing. I checked this with six hand-written answers, each with the score it should get.</p>
+<h2>Accounts and sessions</h2>
+<ul>
+<li>Passwords are hashed with bcrypt, and sessions live in MongoDB so a server restart doesn't log anyone out.</li>
+<li>The session cookie can't be read by JavaScript and isn't sent from other sites.</li>
+<li>Login and registration allow 10 attempts per 15 minutes from one address.</li>
+<li>Transcription needs a signed-in user, and recordings are deleted once they're transcribed.</li>
+<li>The camera and microphone switch off when the interview ends. The webcam picture never leaves the browser.</li>
+</ul>
+<h2>What I'd change</h2>
+<ul>
+<li><strong>Keep the models loaded.</strong> Each answer starts a new Python process, so Whisper and the scoring models load every time. A long-running worker with a job queue would remove most of that wait.</li>
+<li><strong>Push, don't poll.</strong> With a queue, the report could be triggered by the last score arriving.</li>
+<li><strong>Host it.</strong> It runs locally. The models need more memory than the free hosting I tried.</li>
+</ul>
+<figure><img class="shot" loading="lazy" src="../img/lexara-report.webp" width="1500" height="852" alt="Lexara report: average score 4.51 out of 10, five questions, and a bar chart of the score for each question"><figcaption class="cap">The report from the same demo. I answered "I don't know" to question 4, and it scored zero.</figcaption></figure>
+</article></div>
+<p class="next">Next: <a class="more" href="ray-repair.html">Ray Repair: real-time neural denoising</a></p>
+</div>
+</main>
+<footer class="end" id="contact">
+  <div class="wrap">
+    <h2>I'm looking for a generative AI or machine learning internship.</h2>
+    <a class="mail" href="mailto:parshvad@usc.edu">parshvad@usc.edu</a>
+    <ul>
+      <li><a href="https://github.com/Parshvacancodeit">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/parshvapatel13/">LinkedIn</a></li>
+      <li><a href="https://arxiv.org/abs/2507.07029">arXiv</a></li>
+      <li><a href="../parshva-patel-resume.pdf">Résumé (PDF)</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

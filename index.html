@@ -27,6 +27,7 @@
     <a href="work/invoice-extraction.html">Invoices</a>
     <a href="work/drift.html">DRIFT</a>
     <a href="work/ripple.html">Ripple</a>
+    <a href="work/lexara.html">Lexara</a>
   </nav>
   <nav aria-label="Main">
     <a class="opt" href="./#experience">Experience</a>
@@ -143,6 +144,23 @@
   </div>
 </section>
 
+<section class="sec">
+  <div class="lead">
+    <div>
+      <h2>Lexara: a mock interviewer that listens</h2>
+      <p>A full-stack app I built alone. It asks technical questions out loud, transcribes spoken answers with Whisper, scores them and writes a report.</p>
+      <ul>
+        <li>Scoring runs in the background, so the next question never waits for it.</li>
+        <li>No LLM judge: sentence embeddings and key terms give a score that can be explained and repeated.</li>
+        <li>Accounts, sessions, rate limits, 403 questions across 17 skills, and saved reports.</li>
+      </ul>
+      <p><a class="more" href="work/lexara.html">Read the Lexara case study</a></p>
+      <p class="stack">React, Node.js, Express, MongoDB, Python, Whisper, spaCy</p>
+    </div>
+    <a href="work/lexara.html" aria-label="Lexara case study"><img class="shot" loading="lazy" src="img/lexara-interview.webp" width="1500" height="852" alt="Lexara interview screen with a transcribed answer and the interviewer video"></a>
+  </div>
+</section>
+
 <section class="sec" id="other">
   <h2>Other projects</h2>
   <div class="roles">
@@ -152,14 +170,6 @@
       <li>Lead assignment and follow-up workflows on PostgreSQL.</li></ul>
       <p><a class="more" href="https://github.com/Parshvacancodeit/Sales-Tracking">See the frontend code on GitHub</a></p>
       <p class="stack">React, Node.js, Express, PostgreSQL</p></div></div>
-    <div class="role"><h3>Lexara, a mock interviewer</h3><div>
-      <p>It asks a technical question out loud, transcribes the spoken answer and scores it. I built every component myself.</p>
-      <ul><li><strong>Explainable scoring:</strong> no LLM judge. MPNet sentence embeddings compare the meaning with a reference answer, and keyword coverage is scored separately.</li>
-      <li><strong>Negation:</strong> spaCy's parse finds negated words, so "it does not use a stack" earns no credit for "stack".</li>
-      <li><strong>Speech:</strong> Whisper runs locally. Scoring happens in the background, so the next question never waits for it.</li>
-      <li><strong>Content:</strong> 403 questions across 17 skills, with a report after each interview.</li></ul>
-      <p><a class="more" href="https://github.com/Parshvacancodeit/InterviewPal">See the code on GitHub</a></p>
-      <p class="stack">Python, Sentence Transformers, Whisper, spaCy, React, Node.js, MongoDB</p></div></div>
     <div class="role"><h3>CloudArc, a cloud kitchen platform</h3><div>
       <p>Final-year team project; I wrote most of the code. Three React apps share one Flask API: the kitchen's dashboard, a customer app, and a partner app standing in for services like Swiggy.</p>
       <ul><li><strong>Kitchen board:</strong> each order has a live prep timer. When it runs over, the board plays an alert and staff can warn the customer in one click.</li>

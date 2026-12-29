@@ -196,6 +196,10 @@ tr.on td { background: #f7e3e5; }
 .flow > .out { margin-top: 1.4rem; }
 .flow .out li { background: var(--ink); color: #fff; text-align: center; }
 
+.shot { width: 100%; height: auto; border: 1px solid var(--rule); }
+.lead ul { padding-left: 1.1rem; }
+.lead li + li { margin-top: .4rem; }
+
 .route { border: 1px solid var(--rule); padding: clamp(1.1rem, 2.6vw, 1.9rem); }
 .route .set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .route label { font-size: .92rem; color: var(--mute); display: grid; gap: .3rem; }
@@ -234,6 +238,9 @@ tr.on td { background: #f7e3e5; }
   .stackt th, .stackt td { border: 0; padding: .1rem 0; text-align: left; white-space: normal; }
   .stackt th, .stackt td:last-child { grid-column: 1 / -1; }
   .stackt td[data-l]::before { content: attr(data-l) " "; color: var(--mute); font-weight: 400; }
+}
+@media (max-width: 21.5rem) {
+  .top .proj { flex-wrap: wrap; gap: .4rem 1rem; justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
