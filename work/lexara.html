@@ -66,11 +66,14 @@
 <div class="scroll"><table>
 <thead><tr><th>Signal</th><th>How it's measured</th><th class="n">Weight</th></tr></thead>
 <tbody>
-<tr><th>Meaning</th><td>Cosine similarity between MPNet embeddings of the answer and the reference, after removing stop words and reducing words to their base form</td><td class="n">0.55</td></tr>
-<tr><th>Key terms</th><td>Share of the expected keywords used, also in base form, so "testing" matches "test"</td><td class="n">0.30</td></tr>
+<tr><th>Meaning</th><td>Cosine similarity between MPNet embeddings of the answer and the reference, after removing stop words and reducing words to their base form</td><td class="n">0.65</td></tr>
+<tr><th>Key terms</th><td>Share of the expected keywords used, also in base form, so "testing" matches "test"</td><td class="n">0.35</td></tr>
+<tr><th>Contradiction</th><td>BART-MNLI checks whether the answer contradicts the reference</td><td class="n">−2 on meaning</td></tr>
 <tr><th>Length</th><td>Word count and average word length. Shapes the written feedback only</td><td class="n">0</td></tr>
 </tbody></table></div>
 <p>Keyword matching has an obvious hole: "React does not have a router" contains both keywords. spaCy's dependency parse finds what each negation applies to, and those words earn nothing. I checked this with six hand-written answers, each with the score it should get.</p>
+<h3>Never punish a right answer</h3>
+<p>The simple contradiction check flagged correct answers too: 7 of 23 in a first test. Two changes fixed that. The question is added to both sides, so "It's a column that…" has something to refer to, and the contradiction has to hold in both directions at 0.9 confidence. Across two small test sets it then caught 20 of 30 contradictions and penalised no correct answers. The threshold was set on those same sets, so it needs more data.</p>
 <h2>Accounts and sessions</h2>
 <ul>
 <li>Passwords are hashed with bcrypt, and sessions live in MongoDB so a server restart doesn't log anyone out.</li>
@@ -81,11 +84,12 @@
 </ul>
 <h2>What I'd change</h2>
 <ul>
+<li><strong>Score the original sentence.</strong> Removing stop words before the embedding hurts short answers: "first in, first out" is made entirely of them.</li>
 <li><strong>Keep the models loaded.</strong> Each answer starts a new Python process, so Whisper and the scoring models load every time. A long-running worker with a job queue would remove most of that wait.</li>
 <li><strong>Push, don't poll.</strong> With a queue, the report could be triggered by the last score arriving.</li>
 <li><strong>Host it.</strong> It runs locally. The models need more memory than the free hosting I tried.</li>
 </ul>
-<figure><img class="shot" loading="lazy" src="../img/lexara-result.webp" width="1800" height="1088" style="height:auto" alt="Lexara report: average score 4.51 out of 10, five questions, and a bar chart of the score for each question"><figcaption class="cap">The report from the same demo. I answered "I don't know" to question 4, and it scored zero.</figcaption></figure>
+<figure><img class="shot" loading="lazy" src="../img/lexara-result.webp" width="1800" height="1088" style="height:auto" alt="Lexara report: average score 4.51 out of 10, five questions, and a bar chart of the score for each question"><figcaption class="cap">The report from the same demo, made with earlier score weights. I answered "I don't know" to question 4, and it scored zero.</figcaption></figure>
 </article></div>
 <p class="next">Next: <a class="more" href="ray-repair.html">Ray Repair: real-time neural denoising</a></p>
 </div>
