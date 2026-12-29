@@ -146,7 +146,7 @@ tr.on td { background: #f7e3e5; }
 
 /* lists of roles */
 .role { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: .4rem clamp(1.5rem, 4vw, 4rem); padding-block: 1.5rem; border-top: 1px solid var(--rule); }
-.role p + p, .role ul { margin-top: .6rem; }
+.role p + p, .role ul, .role ul + p { margin-top: .6rem; }
 .role ul { padding-left: 1.1rem; max-width: 78ch; }
 .role li + li { margin-top: .35rem; }
 .roles { margin-top: 1.8rem; border-bottom: 1px solid var(--rule); }

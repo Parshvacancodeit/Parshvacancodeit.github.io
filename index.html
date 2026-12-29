@@ -143,12 +143,36 @@
   </div>
 </section>
 
-<section class="sec">
-  <div class="roles" style="margin-top:0">
+<section class="sec" id="other">
+  <h2>Other projects</h2>
+  <div class="roles">
     <div class="role"><h3>Sales tracking system</h3><div>
-      <p>Lead tracking that a 15 to 20 person insurance office uses every day in place of spreadsheets. JWT auth, role-based dashboards for admins, telecallers and executives, and lead assignment and follow-up workflows on PostgreSQL.</p>
+      <p>Lead tracking that a 15 to 20 person insurance office uses every day in place of spreadsheets.</p>
+      <ul><li>JWT auth and role-based dashboards for admins, telecallers and executives.</li>
+      <li>Lead assignment and follow-up workflows on PostgreSQL.</li></ul>
       <p><a class="more" href="https://github.com/Parshvacancodeit/Sales-Tracking">See the frontend code on GitHub</a></p>
       <p class="stack">React, Node.js, Express, PostgreSQL</p></div></div>
+    <div class="role"><h3>Lexara, a mock interviewer</h3><div>
+      <p>It asks a technical question out loud, transcribes the spoken answer and scores it. I built every component myself.</p>
+      <ul><li><strong>Explainable scoring:</strong> no LLM judge. MPNet sentence embeddings compare the meaning with a reference answer, and keyword coverage is scored separately.</li>
+      <li><strong>Negation:</strong> spaCy's parse finds negated words, so "it does not use a stack" earns no credit for "stack".</li>
+      <li><strong>Speech:</strong> Whisper runs locally. Scoring happens in the background, so the next question never waits for it.</li>
+      <li><strong>Content:</strong> 403 questions across 17 skills, with a report after each interview.</li></ul>
+      <p><a class="more" href="https://github.com/Parshvacancodeit/InterviewPal">See the code on GitHub</a></p>
+      <p class="stack">Python, Sentence Transformers, Whisper, spaCy, React, Node.js, MongoDB</p></div></div>
+    <div class="role"><h3>CloudArc, a cloud kitchen platform</h3><div>
+      <p>Final-year team project; I wrote most of the code. Three React apps share one Flask API: the kitchen's dashboard, a customer app, and a partner app standing in for services like Swiggy.</p>
+      <ul><li><strong>Kitchen board:</strong> each order has a live prep timer. When it runs over, the board plays an alert and staff can warn the customer in one click.</li>
+      <li><strong>Order sources:</strong> every order records the app it came from, so one kitchen can serve several.</li>
+      <li><strong>Operations:</strong> menu, team and analytics screens behind token auth.</li></ul>
+      <p><a class="more" href="https://github.com/Parshvacancodeit/Cloud-arc-v2">See the code on GitHub</a></p>
+      <p class="stack">React, Flask, SQLite, JWT</p></div></div>
+    <div class="role"><h3>TetraThread, personalised WhatsApp messages</h3><div>
+      <p>Sends each person on an Excel list their own version of a message. Built in 2024 without AI tools, using docs and Stack Overflow, and recognised by Indus University.</p>
+      <ul><li><strong>Templates from any sheet:</strong> it finds the header row and turns every column into a field you can click into the message.</li>
+      <li><strong>Browser automation:</strong> Selenium drives WhatsApp Web, with explicit waits because the page loads unpredictably.</li>
+      <li><strong>Failures are kept:</strong> numbers it can't reach go into a separate Excel report.</li></ul>
+      <p class="stack">Python, Flask, Selenium, openpyxl, React</p></div></div>
   </div>
 </section>
 
