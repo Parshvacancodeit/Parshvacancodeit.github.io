@@ -38,8 +38,8 @@
 <main id="main">
 <div class="wrap">
 <div class="head"><h1>Lexara: a mock interviewer for the job you actually want</h1><p>Paste a job posting. It asks about what that job needs, follows up on what you leave out, and shows you each point you missed.</p></div>
-<figure style="margin-top:2.5rem"><img class="shot" src="../img/lexara-follow-up.webp" width="1280" height="800" style="height:auto" alt="Lexara interview screen. The interviewer asks: Good, you have part of it. Can you say something about condition?"><figcaption class="cap">The answer was right but left out filtering, so the interviewer asks about it.</figcaption></figure>
-<div class="case"><dl class="facts"><div><dt>Role</dt><dd>Sole developer, using Claude Code for version 2</dd></div><div><dt>When</dt><dd>First version Jul to Aug 2025<br>Rebuilt Dec 2026</dd></div><div><dt>Stack</dt><dd>React, Node.js, Express, MongoDB, FastAPI, PyTorch</dd></div><div><dt>Models</dt><dd>Whisper, MiniLM embeddings, BART-MNLI</dd></div><div><dt>Links</dt><dd><a href="https://github.com/Parshvacancodeit/InterviewPal">Version 1 on GitHub</a><br><a href="https://www.linkedin.com/feed/update/urn:li:activity:7364659164251328512/">Version 1 demo on LinkedIn</a><br>Version 2 code is coming soon</dd></div></dl><article class="prose"><h2>Why I rebuilt it</h2>
+<figure style="margin-top:2.5rem"><img class="shot" src="../img/lexara-interview.webp" width="1440" height="860" style="height:auto" alt="A Lexara interview. The interviewer fills a dark room, the question is in large letters, and a sound wave shows the student speaking"><figcaption class="cap">Answering a question out loud. The wave is drawn live from the student's voice.</figcaption></figure>
+<div class="case"><dl class="facts"><div><dt>Role</dt><dd>Sole developer, using Claude Code for version 2</dd></div><div><dt>When</dt><dd>First version Jul to Aug 2025<br>Rebuilt Dec 2026</dd></div><div><dt>Stack</dt><dd>React, Node.js, Express, MongoDB, FastAPI, PyTorch</dd></div><div><dt>Models</dt><dd>Whisper, Kokoro, MiniLM embeddings, BART-MNLI</dd></div><div><dt>Links</dt><dd><a href="https://github.com/Parshvacancodeit/InterviewPal">Version 1 on GitHub</a><br><a href="https://www.linkedin.com/feed/update/urn:li:activity:7364659164251328512/">Version 1 demo on LinkedIn</a><br>Version 2 code is coming soon</dd></div></dl><article class="prose"><h2>Why I rebuilt it</h2>
 <p>The first version worked, but using it showed me four problems. Questions were random. A score of 6 didn't tell you what to fix. Every answer loaded the language models again, so the report came after a fixed 25-second wait. And it never reacted to what you said.</p>
 <figure><img class="shot" loading="lazy" src="../img/lexara-v1-interview.webp" width="1600" height="909" style="height:auto" alt="The first version of Lexara: a list of question cards on the left and two small videos on the right"><figcaption class="cap">Version 1, from my 2025 demo.</figcaption></figure>
 <div class="scroll"><table>
@@ -60,10 +60,18 @@
 <li><strong>Is what you said true?</strong> If you covered no point fully but the reference supports your answer, you're partly right.</li>
 </ol>
 <p>I added the second question after a correct but short answer scored 2.7 out of 10. Without it, a short true answer looked the same as a wrong one.</p>
-<figure><img class="shot" loading="lazy" src="../img/lexara-missed.webp" width="1280" height="800" style="height:auto" alt="Lexara report. The first answer is marked right but incomplete, and the follow-up answer covers the rest."><figcaption class="cap">The report. A half-filled triangle is partly right, and a full one is covered. They come from the X in the logo.</figcaption></figure>
+<figure><img class="shot" loading="lazy" src="../img/lexara-missed.webp" width="1488" height="948" style="height:auto" alt="Lexara report. The first answer is marked right but incomplete, and the follow-up answer covers the rest."><figcaption class="cap">The report. A half-filled triangle is partly right, and a full one is covered. They come from the X in the logo.</figcaption></figure>
 <h2>Deciding what to ask next</h2>
 <p>If you have part of an answer, the interviewer asks about the rest, and it judges both answers together. After a strong answer it goes harder, and after a weak one it goes easier. It asks at most one follow-up per question, and a follow-up can't give the answer away.</p>
 <p>Simple rules make these decisions by default. I also wrote a version where Claude searches the reference notes and picks the next step under the same limits. I've tested that version with a stand-in, not with the real API yet.</p>
+<figure><img class="shot" loading="lazy" src="../img/lexara-follow-up.webp" width="1440" height="860" style="height:auto" alt="Lexara asks a follow-up: Good, you have part of it. Can you say something about condition?"><figcaption class="cap">The answer was right but left out filtering, so the interviewer asks about it.</figcaption></figure>
+<h2>Making it feel like an interview</h2>
+<p>My first redesign had a cartoon and the computer's built-in voice, and it felt like neither an interview nor 2026. So the whole app became one dark room with the interviewer in it, from the landing page to the last question.</p>
+<ul>
+<li><strong>A natural voice that starts at once.</strong> Kokoro, a small open speech model, runs on the same machine. It was ten times slower on all eight processor cores than on four, because the work waited for the slow ones. Finished lines are saved, and long ones are spoken a sentence at a time while the next is made.</li>
+<li><strong>Movement that means something.</strong> The wave follows the real sound, hers or yours. The triangles fill as you cover points.</li>
+<li><strong>Light on the computer.</strong> Her slight movement first used 26% of a processor core. Baking the colours into the video, and dropping live blur, brought that to 10%.</li>
+</ul>
 <h2>Does it work?</h2>
 <div class="scroll"><table>
 <thead><tr><th>Test</th><th class="n">Lexara</th><th>Simpler method</th></tr></thead>
@@ -77,11 +85,12 @@
 <h2>Fixed along the way</h2>
 <ul>
 <li><strong>Private reports.</strong> In version 1, some pages didn't check who was asking. Now you can only open your own interviews.</li>
-<li><strong>Hidden answers.</strong> The reference answer used to reach the browser before you replied. Now it stays on the server.</li>
-<li><strong>Models stay loaded.</strong> A separate Python service keeps them in memory.</li>
+<li><strong>Hidden answers.</strong> The reference answer used to reach the browser before you replied. Now it stays on the server until the interview ends.</li>
+<li><strong>Models stay loaded.</strong> A separate Python service keeps them in memory. On a Mac, the largest one runs on the graphics chip in half the memory, with the same test results.</li>
 </ul>
 <h2>What's next</h2>
 <ul>
+<li><strong>Lips that match.</strong> The interviewer is a looping video, so her lips don't follow the words.</li>
 <li><strong>More topics.</strong> It knows 17, so it can't interview you for every job yet.</li>
 <li><strong>Kinder to short answers.</strong> It's still a little strict with them.</li>
 <li><strong>Host it.</strong> It runs locally, because the models need more memory than free hosting gives.</li>
