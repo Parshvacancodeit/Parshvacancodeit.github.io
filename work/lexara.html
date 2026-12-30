@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lexara: AI mock interviewer | Parshva Patel</title>
-<meta name="description" content="A full-stack mock interviewer: spoken questions, Whisper transcription, background scoring with explainable NLP, and a report.">
+<meta name="description" content="A mock interviewer that reads a job posting, asks about what it needs, follows up on what you leave out, and shows what you missed.">
 <link rel="canonical" href="https://parshvacancodeit.github.io/work/lexara.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Lexara: AI mock interviewer | Parshva Patel">
-<meta property="og:description" content="A full-stack mock interviewer: spoken questions, Whisper transcription, background scoring with explainable NLP, and a report.">
+<meta property="og:description" content="A mock interviewer that reads a job posting, asks about what it needs, follows up on what you leave out, and shows what you missed.">
 <meta property="og:url" content="https://parshvacancodeit.github.io/work/lexara.html">
 <meta property="og:image" content="https://parshvacancodeit.github.io/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -37,59 +37,55 @@
 </header>
 <main id="main">
 <div class="wrap">
-<div class="head"><h1>Lexara: a mock interviewer that listens and explains its score</h1><p>It asks technical questions out loud, transcribes what you say, scores it in the background and writes you a report. I built every part of it.</p></div>
-<figure style="margin-top:2.5rem"><img class="shot" src="../img/lexara-screen.webp" width="2000" height="878" style="height:auto" alt="Lexara interview screen: question 1 with a transcribed answer, question 2 being recorded, and the interviewer video on the right"><figcaption class="cap">Mid-interview: the first answer is transcribed and being scored while the second is recorded. Webcam covered for the demo.</figcaption></figure>
-<div class="case"><dl class="facts"><div><dt>Role</dt><dd>Sole developer</dd></div><div><dt>When</dt><dd>Jul to Aug 2025</dd></div><div><dt>Stack</dt><dd>React, Node.js, Express, MongoDB, Python</dd></div><div><dt>Models</dt><dd>Whisper, MPNet sentence embeddings, spaCy</dd></div><div><dt>Links</dt><dd><a href="https://github.com/Parshvacancodeit/InterviewPal">Source on GitHub</a><br><a href="https://www.linkedin.com/feed/update/urn:li:activity:7364659164251328512/">Demo video on LinkedIn</a></dd></div></dl><article class="prose"><h2>One interview, start to finish</h2>
-<ol>
-<li><strong>Set up.</strong> Pick a skill and a difficulty. The bank holds 403 questions across 17 skills, split almost evenly between easy, medium and hard, each with a reference answer and keywords.</li>
-<li><strong>Introduce yourself.</strong> The interviewer greets you aloud. Your spoken introduction is transcribed and parsed for university, course, skills and goals, and the reply mentions what you said and what you left out.</li>
-<li><strong>Confirm.</strong> It asks if you're ready and waits for a spoken yes.</li>
-<li><strong>Answer five questions.</strong> Each is read aloud. You record, pause or stop, and your transcript appears as you go.</li>
-<li><strong>Get a report.</strong> Average score, a chart by question, your best and weakest answers next to the expected ones, and written feedback. Past interviews and reports stay in your account.</li>
-</ol>
-<h2>How one answer moves through the system</h2>
-<figure class="fig flow">
-<ol><li><b>Browser</b><span>React records the answer as WebM audio</span></li><li><b>Express API</b><span>Checks the session, saves the upload</span></li><li><b>ffmpeg</b><span>Converts to 16 kHz mono WAV</span></li><li><b>Whisper</b><span>Returns the transcript</span></li></ol>
-<div class="split">
-<div><h3>The candidate carries on</h3><ol><li><b>Reply</b><span>A short spoken acknowledgement, chosen in the browser</span></li><li><b>Next question</b><span>Fetched and read aloud about two seconds later</span></li></ol></div>
-<div><h3>Scoring runs in the background</h3><ol><li  class="new"><b>Python scorer</b><span>Started by Express, fed the answer as JSON on stdin</span></li><li><b>MongoDB</b><span>Scores and feedback saved on the interview</span></li></ol></div>
-</div>
-<ol class="out"><li><b>Report</b><span>Built once every answer has a score</span></li></ol>
-<figcaption class="cap">What happens to one answer. The API replies before scoring starts, so the two sides never wait for each other.</figcaption>
-</figure>
-<h2>Keeping the conversation moving</h2>
-<p>Scoring an answer means loading language models, which takes far longer than a person will sit in silence. In the first version the interview stopped until the score came back.</p>
-<p>Now the scoring endpoint responds immediately and does the work after the response. The browser speaks a short acknowledgement and asks the next question while a Python process scores the last one. If you say "I don't know", you get encouragement, not a generic "okay".</p>
-<p>That creates a race: the interview can end before the last score is saved. So the report endpoint checks that every answer has a score, retrying every 1.5 seconds up to ten times, before it calculates anything.</p>
-<h2>Scoring without an LLM judge</h2>
-<p>I wanted a score that could be explained and would come out the same every time.</p>
+<div class="head"><h1>Lexara: a mock interviewer for the job you actually want</h1><p>Paste a job posting. It asks about what that job needs, follows up on what you leave out, and shows you each point you missed.</p></div>
+<figure style="margin-top:2.5rem"><img class="shot" src="../img/lexara-follow-up.webp" width="1280" height="800" style="height:auto" alt="Lexara interview screen. The interviewer asks: Good, you have part of it. Can you say something about condition?"><figcaption class="cap">The answer was right but left out filtering, so the interviewer asks about it.</figcaption></figure>
+<div class="case"><dl class="facts"><div><dt>Role</dt><dd>Sole developer, using Claude Code for version 2</dd></div><div><dt>When</dt><dd>First version Jul to Aug 2025<br>Rebuilt Dec 2026</dd></div><div><dt>Stack</dt><dd>React, Node.js, Express, MongoDB, FastAPI, PyTorch</dd></div><div><dt>Models</dt><dd>Whisper, MiniLM embeddings, BART-MNLI</dd></div><div><dt>Links</dt><dd><a href="https://github.com/Parshvacancodeit/InterviewPal">Version 1 on GitHub</a><br><a href="https://www.linkedin.com/feed/update/urn:li:activity:7364659164251328512/">Version 1 demo on LinkedIn</a><br>Version 2 code is coming soon</dd></div></dl><article class="prose"><h2>Why I rebuilt it</h2>
+<p>The first version worked, but using it showed me four problems. Questions were random. A score of 6 didn't tell you what to fix. Every answer loaded the language models again, so the report came after a fixed 25-second wait. And it never reacted to what you said.</p>
+<figure><img class="shot" loading="lazy" src="../img/lexara-v1-interview.webp" width="1600" height="909" style="height:auto" alt="The first version of Lexara: a list of question cards on the left and two small videos on the right"><figcaption class="cap">Version 1, from my 2025 demo.</figcaption></figure>
 <div class="scroll"><table>
-<thead><tr><th>Signal</th><th>How it's measured</th><th class="n">Weight</th></tr></thead>
+<thead><tr><th></th><th>Version 1</th><th>Version 2</th></tr></thead>
 <tbody>
-<tr><th>Meaning</th><td>Cosine similarity between MPNet embeddings of the answer and the reference, after removing stop words and reducing words to their base form</td><td class="n">0.65</td></tr>
-<tr><th>Key terms</th><td>Share of the expected keywords used, also in base form, so "testing" matches "test"</td><td class="n">0.35</td></tr>
-<tr><th>Contradiction</th><td>BART-MNLI checks whether the answer contradicts the reference</td><td class="n">−2 on meaning</td></tr>
-<tr><th>Length</th><td>Word count and average word length. Shapes the written feedback only</td><td class="n">0</td></tr>
+<tr><th>Questions</th><td>Random, from one topic</td><td>Chosen from the job posting, with the line that led to each one</td></tr>
+<tr><th>Feedback</th><td>One score per answer</td><td>Each key point: covered, partly right or missed</td></tr>
+<tr><th>Next step</th><td>Always the next question</td><td>A follow-up, or an easier or harder question</td></tr>
+<tr><th>Scoring time</th><td>Fixed 25-second wait at the end</td><td>Usually under a second per answer</td></tr>
 </tbody></table></div>
-<p>Keyword matching has an obvious hole: "React does not have a router" contains both keywords. spaCy's dependency parse finds what each negation applies to, and those words earn nothing. I checked this with six hand-written answers, each with the score it should get.</p>
-<h3>Never punish a right answer</h3>
-<p>The simple contradiction check flagged correct answers too: 7 of 23 in a first test. Two changes fixed that. The question is added to both sides, so "It's a column that…" has something to refer to, and the contradiction has to hold in both directions at 0.9 confidence. Across two small test sets it then caught 20 of 30 contradictions and penalised no correct answers. The threshold was set on those same sets, so it needs more data.</p>
-<h2>Accounts and sessions</h2>
+<h2>Choosing questions from a posting</h2>
+<p>Lexara splits the posting into lines, skips the parts about benefits and legal terms, and finds which of its 17 topics the job names. Required skills count for more than "nice to have" ones. For each topic it then uses embeddings to pick a question close to what the posting says, at the right level, and unlike the ones you've already had.</p>
+<p>Small details mattered. "React around you" isn't the React library, and "a degree in Data Science" isn't a skill to test.</p>
+<h2>Judging one point at a time</h2>
+<p>The reference answer is split into key points. BART-MNLI, a model that decides whether one sentence follows from another, checks each point in both directions:</p>
+<ol>
+<li><strong>Did you say it?</strong> If your answer supports the point, you covered it.</li>
+<li><strong>Is what you said true?</strong> If you covered no point fully but the reference supports your answer, you're partly right.</li>
+</ol>
+<p>I added the second question after a correct but short answer scored 2.7 out of 10. Without it, a short true answer looked the same as a wrong one.</p>
+<figure><img class="shot" loading="lazy" src="../img/lexara-missed.webp" width="1280" height="800" style="height:auto" alt="Lexara report. The first answer is marked right but incomplete, and the follow-up answer covers the rest."><figcaption class="cap">The report. A half-filled triangle is partly right, and a full one is covered. They come from the X in the logo.</figcaption></figure>
+<h2>Deciding what to ask next</h2>
+<p>If you have part of an answer, the interviewer asks about the rest, and it judges both answers together. After a strong answer it goes harder, and after a weak one it goes easier. It asks at most one follow-up per question, and a follow-up can't give the answer away.</p>
+<p>Simple rules make these decisions by default. I also wrote a version where Claude searches the reference notes and picks the next step under the same limits. I've tested that version with a stand-in, not with the real API yet.</p>
+<h2>Does it work?</h2>
+<div class="scroll"><table>
+<thead><tr><th>Test</th><th class="n">Lexara</th><th>Simpler method</th></tr></thead>
+<tbody>
+<tr><th>Needed topics found, 30 real postings</th><td class="n">52 of 53</td><td>49 of 53 with embeddings alone</td></tr>
+<tr><th>Chosen topics that made sense</th><td class="n">89%</td><td>57% with embeddings alone</td></tr>
+<tr><th>Full, short and wrong answers ranked correctly</th><td class="n">14 of 14</td><td>10 of 14 with similarity alone</td></tr>
+<tr><th>Short but true answers given fair credit</th><td class="n">10 of 14</td><td></td></tr>
+</tbody></table></div>
+<p>These tests are small, and the labels and test answers were written with AI help before each run. I still need to check them by hand and test with real students.</p>
+<h2>Fixed along the way</h2>
 <ul>
-<li>Passwords are hashed with bcrypt, and sessions live in MongoDB so a server restart doesn't log anyone out.</li>
-<li>The session cookie can't be read by JavaScript and isn't sent from other sites.</li>
-<li>Login and registration allow 10 attempts per 15 minutes from one address.</li>
-<li>Transcription needs a signed-in user, and recordings are deleted once they're transcribed.</li>
-<li>The camera and microphone switch off when the interview ends. The webcam picture never leaves the browser.</li>
+<li><strong>Private reports.</strong> In version 1, some pages didn't check who was asking. Now you can only open your own interviews.</li>
+<li><strong>Hidden answers.</strong> The reference answer used to reach the browser before you replied. Now it stays on the server.</li>
+<li><strong>Models stay loaded.</strong> A separate Python service keeps them in memory.</li>
 </ul>
-<h2>What I'd change</h2>
+<h2>What's next</h2>
 <ul>
-<li><strong>Score the original sentence.</strong> Removing stop words before the embedding hurts short answers: "first in, first out" is made entirely of them.</li>
-<li><strong>Keep the models loaded.</strong> Each answer starts a new Python process, so Whisper and the scoring models load every time. A long-running worker with a job queue would remove most of that wait.</li>
-<li><strong>Push, don't poll.</strong> With a queue, the report could be triggered by the last score arriving.</li>
-<li><strong>Host it.</strong> It runs locally. The models need more memory than the free hosting I tried.</li>
+<li><strong>More topics.</strong> It knows 17, so it can't interview you for every job yet.</li>
+<li><strong>Kinder to short answers.</strong> It's still a little strict with them.</li>
+<li><strong>Host it.</strong> It runs locally, because the models need more memory than free hosting gives.</li>
 </ul>
-<figure><img class="shot" loading="lazy" src="../img/lexara-result.webp" width="1800" height="1088" style="height:auto" alt="Lexara report: average score 4.51 out of 10, five questions, and a bar chart of the score for each question"><figcaption class="cap">The report from the same demo, made with earlier score weights. I answered "I don't know" to question 4, and it scored zero.</figcaption></figure>
 </article></div>
 <p class="next">Next: <a class="more" href="ray-repair.html">Ray Repair: real-time neural denoising</a></p>
 </div>
