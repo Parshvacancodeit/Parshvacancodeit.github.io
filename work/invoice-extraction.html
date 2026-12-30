@@ -68,6 +68,7 @@
 <p>Grid lines cut through characters and confuse Tesseract, so they go first: long vertical and horizontal kernels isolate the lines, which are thickened and subtracted. A 2×5 kernel then smears each word sideways into a blob. Blobs under 700 px² or 20 px tall are noise. Two boxes belong to the same row if their tops differ by less than half the mean box height, a threshold that adapts to each invoice's font size. Rows are sorted left to right and each box is OCRed alone.</p>
 <h3>Where it broke</h3>
 <p>I logged failures supplier by supplier. They shared one cause: thresholds tuned for one invoice are wrong for the next.</p>
+<p>Bad photos made it worse. We were writing code to straighten and brighten them afterwards, so I proposed a built-in document scanner that fixes tilt and lighting as the photo is taken. The team adopted it.</p>
 <div class="scroll"><table>
 <thead><tr><th>What happened</th><th>Why</th></tr></thead>
 <tbody>
@@ -146,7 +147,14 @@
 <li><strong>Tables,</strong> for Axis, Kotak and two SBI layouts. pdfplumber reads the grid and header names are matched to standard columns.</li>
 <li><strong>Coordinates,</strong> for Bank of Baroda, HDFC, ICICI and Indian Bank. Every word comes with its x and y position. Words are grouped into lines by y and assigned to columns by x. Descriptions that wrap onto new lines are merged into the nearest dated transaction.</li>
 </ul>
-<p>Both strip commas and Cr/Dr markers, skip opening-balance and carried-forward rows, and output one 7-column ledger that imports into Tally.</p></article></div>
+<p>Both strip commas and Cr/Dr markers, skip opening-balance and carried-forward rows, and output one 7-column ledger that imports into Tally.</p>
+<h2>Edit on the web, import on the desktop</h2>
+<p>I was asked for a desktop app so people could edit invoices and bank statements on their own computer, because that is where Tally runs. I suggested editing on the web instead: easier to use, and easier for us to update. That left one problem, getting the result back to the user's computer.</p>
+<figure class="fig flow">
+<ol><li><b>Edit in the browser</b><span>Review the entries on the website</span></li><li><b>Send</b><span>The website builds the XML that Tally imports</span></li><li class="new"><b>Desktop connector</b><span>A small Python app receives it and checks a secret token</span></li><li><b>Tally</b><span>The connector passes the XML to Tally on the same computer</span></li></ol>
+<figcaption class="cap">The website reaches the connector through a Cloudflare tunnel, so the user has no network settings to change.</figcaption>
+</figure>
+<p>I built it as a proof of concept, and it was used after the demo. The first request was already a solution. The useful step was asking what problem it was meant to solve.</p></article></div>
 <p class="next">Next: <a class="more" href="drift.html">DRIFT: LLMs misread casual text</a></p>
 </div>
 </main>

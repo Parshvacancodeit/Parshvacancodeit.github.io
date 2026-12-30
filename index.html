@@ -196,14 +196,17 @@
       <li><strong>Field mapping:</strong> 366 label spellings mapped to 26 standard fields. The PO number alone had 45.</li>
       <li><strong>Cost:</strong> about 1,400 input and 2,400 output tokens per page, roughly a tenth of a cent.</li>
       <li><strong>Evaluation:</strong> 73 formats in three tiers. In a 24-invoice audit every expected field was captured, and 16 invoices needed no correction.</li>
-      <li><strong>Fixes:</strong> closed 38 field errors reported by customers, each checked in the live app.</li>
-      <li><strong>Bank statements:</strong> 8 Indian bank layouts into one 7-column Tally ledger, using table parsing or word coordinates.</li></ul></div></div>
+      <li><strong>Fixes:</strong> closed 38 field errors reported by customers, each checked in the live app, and spoke with some of the customers directly.</li>
+      <li><strong>Web to Tally:</strong> asked for a desktop editor, I proposed editing on the web and built the connector that sends the result to Tally on the user's computer. It was used after the demo.</li>
+      <li><strong>Bank statements:</strong> 8 Indian bank layouts into one 7-column Tally ledger, using table parsing or word coordinates.</li>
+      <li><strong>Also built:</strong> a sales-data converter for one customer's accounting software, and an AI blog tool where a person approves every post before it goes live.</li></ul></div></div>
     <div class="role"><p class="mute">Dec 2024 to Feb 2025</p><div><h3>Computer Vision Intern, Edocsmart (Pingaaksh Systems)</h3>
       <p>Built the company's first automated invoice extraction system, in OpenCV and Tesseract. It handled 45 of 59 pharmaceutical supplier formats (76%) in the first client rollout.</p>
       <ul><li><strong>Clean-up:</strong> removed blue-ink signatures by HSV mask and barcodes by shape, then flattened the page with a four-corner perspective warp.</li>
       <li><strong>Finding the table:</strong> located it by OCRing header words such as HSN, Qty and Rate, because the biggest contour is usually the page, not the table.</li>
       <li><strong>Reading details:</strong> three fallbacks in order: img2table, OpenCV rectangles, then row-by-row OCR.</li>
       <li><strong>Rebuilding rows:</strong> erased grid lines, boxed each word group, and grouped boxes into rows by half the mean box height.</li>
+      <li><strong>Better photos:</strong> proposed a built-in document scanner that fixes tilt and lighting as the photo is taken. The team adopted it.</li>
       <li><strong>Structure:</strong> every stage was its own class, so the later LLM version could replace only the parser.</li></ul></div></div>
     <p style="padding-block:1.2rem;border-top:1px solid var(--rule)"><a class="more" href="work/invoice-extraction.html">See both pipelines step by step</a></p>
     <div class="role"><p class="mute">Aug 2026 to May 2028</p><div><h3>M.S. Computer Science, University of Southern California</h3><p>GPA 4.0 / 4.0</p></div></div>
